@@ -126,6 +126,14 @@ body.t-e #qr{border:3px solid #1f1b16}
 .reel>div>div{height:64px;display:grid;place-items:center;font-size:1.4em;font-weight:900}
 @keyframes spin{from{transform:translateY(0)}to{transform:translateY(var(--to))}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+.rows{list-style:none;margin:8px auto 0;padding:0;display:flex;flex-direction:column;gap:6px;max-width:560px;text-align:left}
+.rows li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.rows li b{font-size:1.1em;overflow-wrap:anywhere}.rows li .c{font-weight:900;color:var(--accent);font-size:1.2em;text-align:right}
+.rows li small{grid-column:1/-1;color:var(--muted);overflow-wrap:anywhere}
+.rows li.win{border:2px solid var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.rows li.bad{border:2px solid var(--bad)}
+.resb{font-size:1.05em;text-align:center}
+body.tv .rows{max-width:none}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap"></head>
 <body><div id="app" class="wrap"><div class="logo"><div class="lt">PICAOS</div><div class="lr">⚡</div><div class="ll">Aquí se viene a ganar</div><div class="li">🔤 🎤 ➗ 🎨 🕵️ ❓</div></div><p class="center muted">Conectando…</p></div>
@@ -153,11 +161,11 @@ const GAMES={
  trivial:{n:"Trivial",k:"all",secs:25,rules:"Pregunta con 4 opciones (3 en fácil). La tele, o el móvil del anfitrión, la lee en voz alta.|Cada uno contesta una sola vez; la ronda acaba cuando han contestado todos o se acaba el tiempo.|Acertar da +1 y el más rápido en acertar gana +1 extra.|En modo familia salen preguntas para niños.|Por equipos: el equipo suma +1 si acierta al menos la mitad, y +1 más si el más rápido es suyo."},
  colmena:{n:"Mente colmena",k:"all",secs:35,rules:"Sale un tema y cada uno escribe lo primero que se le ocurra.|Puntúas +1 si coincides con la respuesta más repetida (por equipos, con la de tu equipo).|No importan mayúsculas, tildes ni artículos: «La manzana» = «manzana».|Al final se ve lo que ha escrito cada uno."},
  impostor:{n:"El impostor",k:"imp",secs:95,rules:"Mantén pulsado 👁 para ver tu palabra; al soltar se esconde. El impostor ve «ERES EL IMPOSTOR».|Se sortea un orden: cuando te toque, di una pista sin decir la palabra y pulsa Siguiente.|Cuando todos estéis de acuerdo, el anfitrión pulsa ¡a votar! y cada uno toca a quien sospecha (35 s).|Si lo pilláis: +1 para todos los demás. Si no: el anfitrión elige otra ronda con la misma palabra o revelar (+2 para el impostor).|Si pilláis al impostor, tiene 30 segundos para adivinar la palabra: si acierta, gana +1 y nadie más puntúa esa ronda.|Por equipos: cada voto acertado da +1 a tu equipo y cada voto fallado de un equipo rival da +1 al equipo del impostor. Los compañeros del impostor solo suman si aciertan y el voto del impostor no cuenta. Si los equipos son desiguales, los votos se compensan.|Un móvil por equipo: se juega pasándose el móvil del anfitrión; cada uno ve su palabra en secreto, da su pista y vota con ese móvil. Se puntúa igual."},
- tabu:{n:"Tabú",k:"tabu",secs:50,rules:"Uno describe la palabra sin decir las 3 palabras prohibidas; los demás la adivinan en voz alta.|Individual: cuando alguien acierta, el que describe pulsa su nombre y ganan +1 los dos.|Por equipos: adivina su equipo; Acertada da +1 al equipo. El equipo rival ve la palabra y pulsa 🚫 ¡Tabú! si se dice una prohibida.|Pasar salta la palabra sin puntos."},
+ tabu:{n:"Tabú",k:"tabu",secs:50,rules:"Uno describe la palabra sin decir las 3 palabras prohibidas; los demás la adivinan en voz alta.|Individual: cuando alguien acierta, el que describe pulsa su nombre y ganan +1 los dos.|Por equipos: adivina su equipo; Acertada da +1 al equipo. El equipo rival ve la palabra y pulsa 🚫 ¡Tabú! si se dice una prohibida.|Cuando alguien acierta, todos ven las palabras prohibidas y el anfitrión confirma el punto si no se ha dicho ninguna.|Pasar salta la palabra sin puntos."},
  quesoy:{n:"¿Qué soy?",k:"qs",secs:35,rules:"Al que le toca adivinar pulsa «Ya lo tengo en la frente» y se pone el móvil en la frente, mirando a los demás.|Los demás (o su equipo) le dan pistas sin decir la palabra. La tele también la muestra: ¡que no la mire!|Acierto da +1 al que adivina (y a su equipo); Paso salta la palabra."},
  cadena:{n:"Cadena de palabras",k:"chain",secs:17,rules:"La PRIMERA sílaba de tu palabra tiene que ser la ÚLTIMA sílaba de la anterior: ca·SA → SA·po vale, SAL·to no.|Solo valen palabras del diccionario (con plurales y verbos conjugados) y no se pueden repetir.|Cada turno tiene su tiempo. Si se te acaba, el que dijo la última palabra válida gana +1.|El anfitrión puede anular una palabra con ❌ no vale."},
  pictionary:{n:"Pictionary",k:"pic",secs:85,rules:"Uno dibuja la palabra en su móvil (colores, goma, fino o grueso, borrar) y los demás ven el dibujo en directo.|Los demás escriben qué es; la pista muestra cuántas letras tiene.|Acertar da +1 al que adivina y +1 al que dibuja.|Por equipos: adivina su equipo y en el último tercio del tiempo los rivales pueden robar el punto."},
- canta:{n:"Canta la palabra",k:"turn",secs:35,rules:"Al que le toca ve la palabra 5 segundos (en español, inglés o los dos).|Pulsa ¡Empezar a cantar! y tiene que cantar una canción que la lleve antes de que acabe el tiempo.|El anfitrión decide si vale (+1) y puede comprobarla en Spotify, Musixmatch o Genius.|Si falla, rebote: la misma palabra pasa al siguiente."}
+ canta:{n:"Canta la palabra",k:"turn",secs:35,rules:"Al que le toca ve la palabra 5 segundos (en español, inglés o los dos).|Pulsa ¡Empezar a cantar! y tiene que cantar una canción que la lleve antes de que acabe el tiempo.|El anfitrión decide si vale (+1) y puede comprobarla en Spotify, Musixmatch o Genius.|Si falla, ¡rebote!: cualquier otro jugador (o equipo rival) pulsa «La canto yo» y si la canta se lleva el punto. El turno sigue su orden normal."}
 };
 const TEAMS=[["Rojo","#ff5d73"],["Azul","#4da3ff"],["Verde","#3fdc8f"],["Amarillo","#ffcf3f"]];
 const EMO=["😀","😎","🤠","🥳","🤓","😺","🐶","🦊","🐼","🐸","🦁","🐵","🐯","🐷","🐙","🦄","🐝","🍕","🌮","🍩","⚽","🎸","🚀","👑"];
@@ -2063,6 +2071,7 @@ const isHost=()=>me&&room.host===me.uid;
 const team=()=>room.cfg?.mode==="eq";
 const G=()=>GAMES[room.st?.g]||{};
 const NR=()=>room.st?.nr||room.cfg?.rondas||RDEF;
+const rowsH=(it)=>`<ul class="rows">${it.map(x=>`<li class="${x.w?"win":x.b?"bad":""}"><b>${x.l}</b><span class="c">${x.c??""}</span>${x.s?`<small>${x.s}</small>`:""}</li>`).join("")}</ul>`;
 const ONE=()=>team()&&!!room.cfg?.one1;
 const TURNK=["turn","tabu","qs","pic"];
 function turnUnits(){if(team()){let n=0;for(let k=0;k<room.cfg.teams;k++)if(members(k).length)n++;return Math.max(1,n)}return Math.max(1,ps().filter(p=>onl(p.u)).length||ps().length)}
@@ -2127,10 +2136,11 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
    if(G().k==="imp"){if(st.sub==="guess"&&st.end&&t>=st.end)return run(()=>impFinish(st,false,""));if(st.sub==="vote"){listenAns(st);if(t>=st.end||ps().filter(p=>onl(p.u)).every(p=>ans[p.u]))run(()=>scoreImp(st))}return}
    if(G().k==="chain"){if(t>=st.end)run(()=>chainEnd(st,"t"));return}
    if(G().k==="pic"){if(t>=st.end)return run(()=>reveal(null));listenAns(st);const w=picWin(st);if(w)run(()=>scorePic(st,w));return}
-   if(G().k==="tabu"||G().k==="qs"){if(t>=st.end)run(()=>reveal(null));return}
+   if(G().k==="tabu"||G().k==="qs"){if(st.end&&t>=st.end)run(()=>reveal(null));return}
    if(G().k==="speed"){if(t>=st.end)return run(()=>reveal(null));listenAns(st);const w=winner(st);if(w)run(()=>reveal(w))}
    else if(st.sub==="think"&&t>=st.end)run(()=>upd({sub:"wait",end:null}));
    else if(st.sub==="sing"&&t>=st.end)run(()=>upd({sub:"judge",end:null}));
+   else if(st.sub==="rsing"&&t>=st.end)run(()=>upd({sub:"rjudge",end:null}));
    return;
   case"reveal":if(st.end&&!st.pz&&t>=st.end)run(()=>st.r+1<NR()?startRound(st.r+1):toGend());return;
   case"gend":if(!st.pz&&t>=st.end)run(nextGame);return}}
@@ -2140,16 +2150,18 @@ function allAns(st){const el=ps().filter(p=>onl(p.u)&&canAns(p.u,st));return el.
 async function scoreAll(st){const it=item(st.g,st.p,st.r),T=team(),P=room.players||{},E=Object.entries(ans).filter(([u,v])=>v&&P[u]&&canAns(u,st)),up={},sc={},tc={},add=(o,k,n)=>{o[k]=(o[k]||0)+n};let res="";
  if(st.g==="trivial"){const ok=E.filter(([u,v])=>okA(v.a,it)).sort((a,b)=>(a[1].t||0)-(b[1].t||0));ok.forEach(([u])=>add(sc,u,1));if(ok.length)add(sc,ok[0][0],1);
   if(T){const tot={},cor={};E.forEach(([u])=>add(tot,P[u].t,1));ok.forEach(([u])=>add(cor,P[u].t,1));for(const t in cor)if(cor[t]*2>=tot[t])add(tc,t,1);if(ok.length)add(tc,P[ok[0][0]].t,1)}
-  res=ok.length?`✓ Aciertan: ${ok.map(([u])=>esc(P[u].n)).join(", ")}<br>⚡ Más rápido: ${esc(P[ok[0][0]].n)} (+1)`:"Nadie ha acertado"}
+  const by={};E.forEach(([u,v])=>{(by[v.a]=by[v.a]||[]).push(esc(P[u].n))});
+  res=(ok.length?`⚡ Más rápido: <b>${esc(P[ok[0][0]].n)}</b> (+1 extra)`:"Nadie ha acertado")+rowsH((it.opts||[]).map(o=>({l:(okA(o,it)?"✓ ":"")+esc(o),c:(by[o]||[]).length,s:(by[o]||[]).join(", "),w:okA(o,it)})))}
  else{const key=v=>norm(String(v).replace(/^(el|la|los|las|un|una|unos|unas)\s+/i,"")),one=T&&(who(st.g)==="one"||!!room.cfg.one1),groups=[],lines=[];
   if(T&&!one){for(let t=0;t<room.cfg.teams;t++)groups.push(E.filter(([u])=>P[u].t===t))}else groups.push(E);
   groups.forEach(g=>{const c={},lab={};g.forEach(([u,v])=>{const k=key(v.a);if(!k)return;add(c,k,1);lab[k]=lab[k]||v.a});const mx=Math.max(0,...Object.values(c));if(mx<2)return;const top=Object.keys(c).filter(k=>c[k]===mx);
    g.forEach(([u,v])=>{if(top.includes(key(v.a))){add(sc,u,1);if(one)add(tc,P[u].t,1)}});
    if(T&&!one)add(tc,P[g[0][0]].t,1);
    lines.push((T&&!one?"Equipo "+tname(P[g[0][0]].t)+": ":"")+top.map(k=>`«${esc(lab[k])}» (${mx})`).join(", "))});
-  res=lines.length?"Más repetidas: "+lines.join(" · "):"Nadie ha coincidido";
-  const all={};E.forEach(([u,v])=>{const k=key(v.a);if(k){all[k]=all[k]||{l:v.a,n:[]};all[k].n.push(P[u].n)}});
-  res+=`<br><small class="muted">${Object.values(all).map(x=>esc(x.l)+": "+x.n.map(esc).join(", ")).join(" · ")}</small>`}
+  res=lines.length?"🐝 Más repetidas: "+lines.join(" · "):"Nadie ha coincidido";
+  const all={};E.forEach(([u,v])=>{const k=key(v.a);if(k){all[k]=all[k]||{l:v.a,n:[],t:new Set()};all[k].n.push(esc(P[u].n)+(T&&P[u].t>=0?" "+tdot(P[u].t):""))}});
+  const mxa=Math.max(0,...Object.values(all).map(x=>x.n.length));
+  res+=rowsH(Object.values(all).sort((a,b)=>b.n.length-a.n.length).map(x=>({l:"«"+esc(x.l)+"»",c:x.n.length,s:x.n.join(", "),w:x.n.length>=2&&x.n.length===mxa})))}
  for(const u in sc)up["sc/"+u]=SV.increment(sc[u]);if(T)for(const t in tc)up["sct/"+t]=SV.increment(tc[t]);
  if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);
  return upd({ph:"reveal",end:now()+7000,tot:7000,pz:false,win:null,res,sub:null})}
@@ -2177,7 +2189,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  if(team()){o.resp={};for(let k=0;k<room.cfg.teams;k++){const m=members(k);if(m.length)o.resp[k]=m[(st.gi*3+r)%m.length].u}}
  const K=GAMES[g].k,TT=secs(g)*1000*(["trivial","banderas","calculo"].includes(g)?{f:1.5,m:1,d:.6}[DIF()]:1);o.imp=null;o.res=null;o.vr=null;o.vs=null;o.gu=null;
  if(K==="speed"||K==="all")Object.assign(o,{end:t+TT,tot:TT,sub:null});
- else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK})}
+ else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:lastSyl(w0),ch:[{w:w0,n:""}],used:[norm(w0)],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
  else if(K==="imp"&&ONE()){const M=[];ps().forEach(p=>{const ns=(p.m||"").split(",").map(x=>x.trim()).filter(Boolean);(ns.length?ns:[p.n]).forEach(n=>M.push({n,t:p.t}))});const ix=sh([...M.keys()],Math.random),n=M.length>12?3:M.length>6?2:1,mi=ix.slice(0,n);
   Object.assign(o,{M,mi,ord:sh([...M.keys()],Math.random),ri:0,oi:0,vi:0,pv:null,sub:"pass",end:null,tot:null})}
@@ -2206,7 +2218,7 @@ function canChain(st){const p=(room.players||{})[me.uid];if(!p)return false;if(!
 async function chainEnd(st,why){const P=room.players||{},T=team(),one=!T||who("cadena")==="one",up={};let w,res;
  if(why==="t"){w=st.lw;res=`⏰ Se acabó el tiempo de <b>${esc(one?(P[st.sg]?.n||""):"Equipo "+tname(st.stm))}</b>.`}else{w=st.pw;res=`❌ «${esc(st.cw)}» no vale (${esc(P[st.lw]?.n||"")}).`}
  if(w&&P[w]){up["sc/"+w]=SV.increment(1);if(T&&P[w].t>=0)up["sct/"+P[w].t]=SV.increment(1);res+=` +1 para <b>${esc(P[w].n)}</b>${T&&P[w].t>=0?" · Equipo "+tname(P[w].t):""}.`}else res+=" Nadie puntúa.";
- res+=`<br><small class="muted">Cadena (${(st.ch||[]).length}): ${(st.ch||[]).map(x=>esc(x.w)).join(" → ")}</small>`;
+ res+=`<br><b>⛓️ Cadena (${(st.ch||[]).length} palabras)</b>`+rowsH((st.ch||[]).map((x,k)=>({l:`${k+1}. ${esc(x.w)}`,c:"",s:x.n?esc(x.n):"Palabra inicial"})));
  if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);return upd({ph:"reveal",end:now()+7000,tot:7000,pz:false,win:null,sub:null,res})}
 function picWin(st){const it=item(st.g,st.p,st.r),P=room.players||{},T=team(),l=Object.entries(ans).filter(([u,v])=>v&&P[u]&&u!==st.sg&&okA(v.a,it)&&(!T||P[u].t===st.stm||(v.t||0)>st.end-(st.tot||0)/3)).sort((a,b)=>(a[1].t||0)-(b[1].t||0));return l.length?l[0][0]:null}
 async function scorePic(st,u){const P=room.players||{},T=team(),up={["sc/"+u]:SV.increment(1)};if(st.sg&&P[st.sg])up["sc/"+st.sg]=SV.increment(1);if(T&&P[u].t>=0)up["sct/"+P[u].t]=SV.increment(1);await db.ref(`rooms/${code}`).update(up);
@@ -2233,8 +2245,9 @@ function impTeamVotes(st){const P=room.players||{},imp=st.imp||{},T=room.cfg.tea
   if(imp[v.a]){pts[p.t]+=wt(p.t);ind[u]=(ind[u]||0)+1}
   else if(iT.length&&!iT.includes(p.t)){const tt=iT[rr++%iT.length];pts[tt]+=wt(p.t);const iu=Object.keys(imp).find(x=>P[x]&&P[x].t===tt);if(iu)ind[iu]=(ind[iu]||0)+1}});
  return{pts:pts.map(fmt),ind,uneq}}
+function impRows(V,P,imp){const g={};Object.entries(V).forEach(([u,t])=>{(g[t]=g[t]||[]).push(esc(P[u]?.n||""))});return "<br><b>🗳 Votos</b>"+rowsH(Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([t,vs])=>({l:esc(P[t]?.n||""),c:vs.length,s:"Le votaron: "+vs.join(", ")})))}
 async function scoreImp(st){const P=room.players||{},imp=st.imp||{},V={},c={};Object.entries(ans).forEach(([u,v])=>{if(P[u]&&v&&P[v.a]){V[u]=v.a;c[v.a]=(c[v.a]||0)+1}});
- const mx=Math.max(0,...Object.values(c)),top=Object.keys(c).filter(k=>c[k]===mx),votos=`<br><small class="muted">Votos: ${Object.entries(c).map(([u,n])=>esc(P[u].n)+" "+n).join(" · ")||"—"}</small>`;
+ const mx=Math.max(0,...Object.values(c)),top=Object.keys(c).filter(k=>c[k]===mx),votos=impRows(V,P,imp);
  if(top.length===1&&imp[top[0]])return upd({sub:"guess",gu:top[0],vs:V,end:now()+30000,tot:30000,pz:false});
  const miss=(mx===0?"Nadie ha votado.":top.length>1?"Empate en la votación.":`Expulsado: <b>${esc(P[top[0]].n)}</b> → No era impostor.`)+" El impostor sigue escondido… 🤫";
  if(team()){const r=impTeamVotes({...st,vs:V}),up={};r.pts.forEach((v,t)=>{if(v)up["sct/"+t]=SV.increment(v)});for(const u in r.ind)up["sc/"+u]=SV.increment(r.ind[u]);if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);
@@ -2256,7 +2269,7 @@ async function impFinish(st,ok,v){const up={},said=v?` (dijo «${esc(v)}»)`:" (
  Object.entries(pv).forEach(([a,b])=>{if(b==null)return;a=+String(a).replace("v","");c[b]=(c[b]||0)+1;if(mi.has(a))return;
   if(mi.has(+b)){ok.push(M[a].n);if(M[a].t>=0)tc[M[a].t]=(tc[M[a].t]||0)+1}
   else if(iT.length&&!iT.includes(M[a].t)){const t=iT[rr++%iT.length];tc[t]=(tc[t]||0)+1;fool++}});
- const pts=Object.keys(tc).map(t=>`Equipo ${tname(+t)} +${tc[t]}`).join(" · ")||"Nadie puntúa",votos=`<br><small class="muted">Votos: ${Object.entries(c).map(([k,n])=>esc(M[k].n)+" "+n).join(" · ")}</small>`;
+ const pts=Object.keys(tc).map(t=>`Equipo ${tname(+t)} +${tc[t]}`).join(" · ")||"Nadie puntúa",gv={};Object.entries(pv).forEach(([a,b])=>{if(b==null)return;a=+String(a).replace("v","");(gv[b]=gv[b]||[]).push(esc(M[a].n))});const votos="<br><b>🗳 Votos</b>"+rowsH(Object.entries(gv).sort((x,y)=>y[1].length-x[1].length).map(([k,vs])=>({l:esc(M[k].n)+" "+tdot(M[k].t),c:vs.length,s:"Le votaron: "+vs.join(", ")})));
  return{tc,c,mi,txt:`<br>✓ Han acertado: ${ok.map(esc).join(", ")||"nadie"}${fool?` · 🕵️ ${fool} voto${fool>1?"s":""} engañado${fool>1?"s":""} para el equipo del impostor`:""}<br>${pts}`+votos}}
 async function scorePass(st){const r=passPoints(st),M=st.M,mx=Math.max(0,...Object.values(r.c)),top=Object.keys(r.c).filter(k=>r.c[k]===mx);
  if(top.length===1&&r.mi.has(+top[0]))return upd({sub:"guess",gu:+top[0],pv:st.pv,end:now()+30000,tot:30000,pz:false});
@@ -2321,8 +2334,9 @@ const A={
  impGuess(){const st=room.st,i=$("#ans");if(!i||st.ph!=="round"||st.sub!=="guess")return;if(st.M?!amCtrl():me.uid!==st.gu)return;const v=i.value.trim();if(!v)return;const rid=RID(st);if(myFb===rid+"g")return;myFb=rid+"g";
   const w=item(st.g,st.p,st.r).q,b=x=>norm(x).replace(/(es|s)$/,""),ok=norm(v)===norm(w)||b(v)===b(w);i.value="";impFinish(st,ok,v)},
  toVote(){upd({sub:"vote",end:now()+35000,tot:35000,pz:false})},
- tbOk(g){const st=room.st,rid=st.gi+"_"+st.r;if(st.ph!=="round"||myFb===rid+"t")return;myFb=rid+"t";tabuOk(st,g||"")},
- tbNo(v){const st=room.st,rid=st.gi+"_"+st.r;if(st.ph!=="round"||myFb===rid+"t")return;myFb=rid+"t";upd({ph:"reveal",end:now()+4500,tot:4500,pz:false,win:null,sub:null,res:v==="tabu"?"🚫 ¡Tabú! Se ha dicho una palabra prohibida":"⏭ Pasada"})},
+ tbOk(g){const st=room.st;if(st.ph!=="round")return;if(st.g==="tabu"&&st.sub!=="check")return upd({sub:"check",pg:g||"",rem:st.end?Math.max(0,st.end-now()):0,end:null,pz:false});const rid=RID(st);if(myFb===rid+"t")return;myFb=rid+"t";tabuOk(st,st.g==="tabu"?(st.pg||""):(g||""))},
+ tbBack(){const st=room.st;if(st.sub==="check")upd({sub:"play",pg:null,end:now()+(st.rem||5000),pz:false})},
+ tbNo(v){const st=room.st,rid=RID(st)+(st.sub==="check"?"c":"");if(st.ph!=="round"||myFb===rid+"t")return;myFb=rid+"t";upd({ph:"reveal",end:now()+4500,tot:4500,pz:false,win:null,sub:null,res:v==="tabu"?"🚫 ¡Tabú! Se ha dicho una palabra prohibida":"⏭ Pasada"})},
  qsOk(){const st=room.st,rid=st.gi+"_"+st.r;if(st.ph!=="round"||myFb===rid+"t")return;myFb=rid+"t";reveal({u:st.sg,t:st.stm})},
  qsShow(){qsShown=room.st.gi+"_"+room.st.r;render()},
  chainSend(){const st=room.st,i=$("#ans"),f=$("#fb");if(!i||st.ph!=="round"||!canChain(st))return;const v=i.value.trim(),n=norm(v),bad=m=>{if(f)f.textContent="✗ "+m;i.select()};
@@ -2346,9 +2360,10 @@ const A={
  emo(v){try{localStorage.setItem("emo",v)}catch(x){}document.querySelectorAll("[data-a=emo]").forEach(b=>b.classList.toggle("on",b.dataset.v===v))},
  endS(){if(confirm("¿Terminar la sesión?"))upd({ph:"end",end:null,pz:false})},
  cStart(){const s=secs("canta")*1000;upd({sub:"sing",end:now()+s,tot:s,pz:false})},
- cOk(){const st=room.st;reveal({u:st.sg||"",t:st.stm})},
- cFail(){upd({sub:"fail",end:null,pz:false})},
- cReb(){const tk=(room.st.tk||0)+1;upd({tk,...singer(tk),sub:"think",end:now()+THINK,tot:THINK,pz:false})},
+ cOk(){const st=room.st;if(st.sub==="rsing"||st.sub==="rjudge")return reveal({u:st.rb,t:st.rtm});reveal({u:st.sg||"",t:st.stm})},
+ cFail(){const st=room.st;upd({sub:"fail",end:null,pz:false,tr:(st.sub==="rsing"||st.sub==="rjudge")?[...(st.tr||[]),st.rb]:(st.tr||[]),rb:null})},
+ cReb(){},
+ cClaim(){const st=room.st,P=room.players||{},mp=P[me.uid];if(st.sub!=="fail"||!canClaim(st))return;const T=secs("canta")*1000;upd({sub:"rsing",rb:me.uid,rtm:team()&&mp.t>=0?mp.t:-1,end:now()+T,tot:T,pz:false})},
  cNext(){reveal(null)}
 };
 app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!A[b.dataset.a])return;e.preventDefault();A[b.dataset.a](b.dataset.v,b)});
@@ -2496,7 +2511,9 @@ function impV(st,tv,it,hd){if(st.M&&st.sub==="guess")return guessV(st,tv,hd,st.M
  else{const rid=RID(st);h+=`<h2>¡A votar! ¿Quién es el impostor?</h2><div class="stage">${CLK}</div>`;
   if(!tv)h+=myFb===rid+"s"?`<p style="color:var(--ok)">✓ Has votado a <b>${esc(myAns)}</b></p>`:`<div class="row" style="justify-content:center">${ps().filter(p=>p.u!==me.uid).map(p=>`<button style="flex:1 1 40%" data-a="vote" data-v="${p.u}">${esc(p.n)}</button>`).join("")}</div>`}
  return h+`</div>`+(tv?score(true):"")}
-function tabuV(st,tv,it,hd){const P=room.players,mp=P[me.uid],nm=P[st.sg]?.n||"?",D=!tv&&st.sg===me.uid,rival=!tv&&team()&&mp&&mp.t>=0&&mp.t!==st.stm,see=D||rival||(tv&&team());
+function tabuV(st,tv,it,hd){if(st.sub==="check"){const P=room.players,C=!tv&&amCtrl(),D=!tv&&st.sg===me.uid,gn=st.pg?P[st.pg]?.n:"";
+ return `<div class="box center">${hd}<h2>✋ ¡${gn?esc(gn)+" la ha adivinado":"Acertada"}!</h2><div class="big">${esc(cap(it.q))}</div><p><b>¿Se ha dicho alguna de estas palabras prohibidas?</b></p><div class="row" style="justify-content:center">${it.tb.map(w=>`<span style="padding:10px 18px;border-radius:99px;border:2px solid var(--bad);font-weight:900;font-size:1.2em">🚫 ${esc(w)}</span>`).join("")}</div>${C?`<div class="row" style="justify-content:center"><button class="ok" style="flex:1;padding:16px" data-a="tbOk">✓ No, confirmar el punto</button><button class="bad" style="flex:1;padding:16px" data-a="tbNo" data-v="tabu">🚫 Sí, se dijo una</button></div><button data-a="tbBack">↩ Me he equivocado, seguir jugando</button>`:`<p class="muted">El anfitrión confirma el punto…</p>`}</div>`+(tv?score(true):"")}
+const P=room.players,mp=P[me.uid],nm=P[st.sg]?.n||"?",D=!tv&&st.sg===me.uid,rival=!tv&&team()&&mp&&mp.t>=0&&mp.t!==st.stm,see=D||rival||(tv&&team());
  let h=`<div class="box center">${hd}<div>Describe <b>${esc(nm)}</b> ${team()?tdot(st.stm):""}</div>`;
  h+=see?`<div class="stage"><div class="big">${esc(cap(it.q))}</div>${CLK}</div><div><span class="muted">Prohibidas:</span> ${it.tb.map(w=>`<b style="color:var(--bad)">${esc(w)}</b>`).join(" · ")}</div>${tv?`<p>👀 Equipo ${tname(st.stm)}: ¡no miréis la tele!</p>`:""}`:`<div class="stage"><div class="big">?</div>${CLK}</div><p>¡Adivina${tv?"d":""} la palabra!</p>`;
  if(D)h+=team()?`<div class="row" style="justify-content:center"><button class="ok" style="flex:1;padding:16px" data-a="tbOk">✓ Acertada</button><button style="flex:1;padding:16px" data-a="tbNo" data-v="pasa">Pasar</button></div>`:`<p class="muted">¿Quién la ha acertado?</p><div class="row" style="justify-content:center">${ps().filter(p=>p.u!==me.uid).map(p=>`<button class="ok" style="flex:1 1 40%" data-a="tbOk" data-v="${p.u}">${esc(p.n)}</button>`).join("")}</div><button data-a="tbNo" data-v="pasa">Pasar</button>`;
@@ -2509,18 +2526,22 @@ function qsV(st,tv,it,hd){const P=room.players,nm=P[st.sg]?.n||"?",Gs=!tv&&st.sg
   h+=Gs?"":tv?`<p><b>${esc(nm)}</b>, ¡no mires la tele!</p>`:`<p>Dale pistas a <b>${esc(nm)}</b> sin decir la palabra.</p>`;
   if(Gs||C)h+=`<div class="row" style="justify-content:center"><button class="ok" style="flex:1;padding:18px" data-a="qsOk">✓ Acierto</button><button style="flex:1;padding:18px" data-a="tbNo" data-v="pasa">Paso</button></div>`}
  return h+`</div>`+(tv?score(true):"")}
-function cantaV(st,tv,it,hd){const nm=st.sg?(room.players[st.sg]?.n||"?"):"Equipo "+tname(st.stm),mp=room.players[me.uid],mine=!tv&&(st.sg?st.sg===me.uid:mp&&mp.t===st.stm),C=!tv&&amCtrl();
- const m={think:"¡Memoriza la palabra!",wait:"¿Preparado?",sing:"¡A cantar!",judge:"¡Tiempo! ¿La ha cantado?",fail:"No la ha cantado"}[st.sub]||"";
- let h=`<div class="box center">${hd}<div>Turno de <b>${esc(nm)}</b> ${team()?tdot(st.stm):""}</div><span class="muted">${it.l==="en"?"INGLÉS":"ESPAÑOL"}</span><div class="stage"><div class="big">${st.sub==="think"?esc(cap(it.q)):"?"}</div>${CLK}</div><p><b>${m}</b></p>`;
+function canClaim(st){const P=room.players||{},mp=P[me.uid];if(!mp||role==="tv")return false;if((st.tr||[]).includes(me.uid))return false;if(team())return mp.t>=0&&mp.t!==st.stm;return me.uid!==st.sg}
+function cantaV(st,tv,it,hd){const P=room.players,nm=st.sg?(P[st.sg]?.n||"?"):"Equipo "+tname(st.stm),mp=P[me.uid],mine=!tv&&(st.sg?st.sg===me.uid:mp&&mp.t===st.stm),C=!tv&&amCtrl(),RB=st.sub==="rsing"||st.sub==="rjudge",rn=RB?(P[st.rb]?.n||"?"):"";
+ const m={think:"¡Memoriza la palabra!",wait:"¿Preparado?",sing:"¡A cantar!",judge:"¡Tiempo! ¿La ha cantado?",fail:"No la ha cantado. ¡Rebote! Cualquiera puede cantarla y llevarse el punto",rsing:`🎤 Rebote: canta ${esc(rn)}`,rjudge:`¡Tiempo! ¿La ha cantado ${esc(rn)}?`}[st.sub]||"";
+ const showW=st.sub==="think"||st.sub==="fail"||RB;
+ let h=`<div class="box center">${hd}<div>Turno de <b>${esc(nm)}</b> ${team()?tdot(st.stm):""}</div><span class="muted">${it.l==="en"?"INGLÉS":"ESPAÑOL"}</span><div class="stage"><div class="big">${showW?esc(cap(it.q)):"?"}</div>${CLK}</div><p><b>${m}</b></p>`;
  if(st.sub==="wait"&&(mine||C))h+=`<button class="pri" data-a="cStart">¡Empezar a cantar!</button>`;
+ if(st.sub==="fail"&&canClaim(st))h+=`<button class="pri" style="padding:18px;font-size:1.2em" data-a="cClaim">🎤 ¡Rebote! La canto yo</button>`;
+ if(st.sub==="fail"&&(st.tr||[]).length)h+=`<p class="muted">Ya lo han intentado: ${(st.tr||[]).map(u=>esc(P[u]?.n||"")).join(", ")}</p>`;
  if(C&&st.sub!=="think"){const q=encodeURIComponent(it.q);
   h+=`<div class="muted">Palabra: <b>${esc(it.q)}</b> · Comprobar: <a target="_blank" rel="noopener" href="https://open.spotify.com/search/${q}">Spotify</a> · <a target="_blank" rel="noopener" href="https://www.musixmatch.com/search?query=${q}">Musixmatch</a> · <a target="_blank" rel="noopener" href="https://genius.com/search?q=${q}">Genius</a></div>`;
-  if(st.sub==="sing"||st.sub==="judge")h+=`<div class="row" style="justify-content:center"><button class="ok" data-a="cOk">¡La ha cantado! +1</button><button class="bad" data-a="cFail">No la ha cantado</button></div>`;
-  if(st.sub==="fail")h+=`<div class="row" style="justify-content:center"><button data-a="cReb">Rebote: misma palabra al siguiente</button><button class="pri" data-a="cNext">Siguiente palabra</button></div>`}
+  if(st.sub==="sing"||st.sub==="judge"||RB)h+=`<div class="row" style="justify-content:center"><button class="ok" data-a="cOk">¡La ha cantado${RB?" "+esc(rn):""}! +1</button><button class="bad" data-a="cFail">No la ha cantado</button></div>`;
+  if(st.sub==="fail")h+=`<button class="pri" data-a="cNext">Nadie la canta: siguiente palabra</button>`}
  return h+`</div>`+(tv?score(true):"")}
-function revealV(st){if(st.g==="impostor"&&st.sub==="miss"){const C=role!=="tv"&&amCtrl();return `<div class="box center"><div class="muted">El impostor · Ronda ${st.r+1}/${NR()}</div><div class="big">🤫</div><p style="font-size:1.1em">${st.res||""}</p>${C?`<button class="pri" data-a="impAgain">🔁 Otra ronda con la misma palabra</button><button data-a="impRev">Revelar: ganan los impostores</button>`:`<p class="muted">El anfitrión decide si hay otra ronda…</p>`}</div>`+score(true)}const g=GAMES[st.g]||{},it=item(st.g,st.p,st.r),w=st.win;let r="Nadie ha acertado";
+function revealV(st){if(st.g==="impostor"&&st.sub==="miss"){const C=role!=="tv"&&amCtrl();return `<div class="box center"><div class="muted">El impostor · Ronda ${st.r+1}/${NR()}</div><div class="big">🤫</div><div class="resb">${st.res||""}</div>${C?`<button class="pri" data-a="impAgain">🔁 Otra ronda con la misma palabra</button><button data-a="impRev">Revelar: ganan los impostores</button>`:`<p class="muted">El anfitrión decide si hay otra ronda…</p>`}</div>`+score(true)}const g=GAMES[st.g]||{},it=item(st.g,st.p,st.r),w=st.win;let r="Nadie ha acertado";
  if(w){const x=[];if(w.u)x.push(esc(w.n));if(team()&&w.t>=0)x.push("Equipo "+tname(w.t));r="¡Punto para "+x.join(" · ")+"!"}
- return `<div class="box center"><div class="muted">${g.n} · Ronda ${st.r+1}/${NR()}</div><div>${g.k==="chain"?"Palabra inicial":["turn","imp","tabu","qs","pic"].includes(g.k)?"Palabra":st.g==="colmena"?"Tema":"Respuesta"}</div><div class="big"${st.g==="colmena"?' style="font-size:clamp(1.3rem,6vw,2.4rem)"':""}>${esc(st.g==="colmena"?it.q:cap(String(it.a).split("|").slice(0,3).join(", ")))}</div>${st.g==="pictionary"?'<div id="cvslot" style="width:100%;max-width:380px;margin:auto"></div>':""}${st.res?`<p style="font-size:1.1em">${st.res}</p>`:`<h2>${r}</h2>`}<div class="stage">${CLK}</div></div>`+score(true)}
+ return `<div class="box center"><div class="muted">${g.n} · Ronda ${st.r+1}/${NR()}</div><div>${g.k==="chain"?"Palabra inicial":["turn","imp","tabu","qs","pic"].includes(g.k)?"Palabra":st.g==="colmena"?"Tema":"Respuesta"}</div><div class="big"${st.g==="colmena"?' style="font-size:clamp(1.3rem,6vw,2.4rem)"':""}>${esc(st.g==="colmena"?it.q:cap(String(it.a).split("|").slice(0,3).join(", ")))}</div>${st.g==="pictionary"?'<div id="cvslot" style="width:100%;max-width:380px;margin:auto"></div>':""}${st.res?`<div class="resb">${st.res}</div>`:`<h2>${r}</h2>`}<div class="stage">${CLK}</div></div>`+score(true)}
 function gendV(st,tv){return `<div class="box center"><h2>Fin de ${GAMES[st.g]?.n||"juego"}</h2><p>🏅 Gana: <b>${esc((st.hist||{})[st.g]||"")}</b></p><div class="stage">${CLK}</div>${!tv&&amCtrl()?`<button class="pri" data-a="revancha">🔁 Revancha: repetir este juego</button>`:""}</div>`+score(false)}
 function podium(){const sc=room.sc||{},T=team();let l;
  if(T){const s=room.sct||{};l=[...Array(room.cfg.teams).keys()].map(t=>({n:"Equipo "+tname(t),c:TEAMS[t][1],p:fmt(s[t])}))}else l=ps().map(p=>({n:(p.e||"")+" "+p.n,c:"var(--accent)",p:sc[p.u]||0}));
