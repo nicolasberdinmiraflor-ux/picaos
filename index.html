@@ -170,7 +170,7 @@ const GAMES={
  impostor:{n:"El impostor",k:"imp",secs:95,rules:"Mantén pulsado 👁 para ver tu palabra; al soltar se esconde. El impostor ve «ERES EL IMPOSTOR».|Se sortea un orden: cuando te toque, di una pista sin decir la palabra y pulsa Siguiente.|Cuando todos estéis de acuerdo, el anfitrión pulsa ¡a votar! y cada uno toca a quien sospecha (35 s).|Si lo pilláis: +1 para todos los demás. Si no: el anfitrión elige otra ronda con la misma palabra o revelar (+2 para el impostor).|Si pilláis al impostor, tiene 30 segundos para adivinar la palabra: si acierta, gana +1 y nadie más puntúa esa ronda.|Por equipos: cada voto acertado da +1 a tu equipo y cada voto fallado de un equipo rival da +1 al equipo del impostor. Los compañeros del impostor solo suman si aciertan y el voto del impostor no cuenta. Si los equipos son desiguales, los votos se compensan.|Un móvil por equipo: se juega pasándose el móvil del anfitrión; cada uno ve su palabra en secreto, da su pista y vota con ese móvil. Se puntúa igual."},
  tabu:{n:"Tabú",k:"tabu",secs:50,rules:"Uno describe la palabra sin decir las 3 palabras prohibidas; los demás la adivinan en voz alta.|Los que adivinan ESCRIBEN la palabra en su móvil (vale en plural o sin tildes). Individual: ganan +1 el que acierta y el que describe.|Por equipos: escribe su equipo y el acierto da +1 al equipo. Con un móvil por equipo, el que describe pulsa Acertada. El equipo rival ve la palabra y pulsa 🚫 ¡Tabú! si se dice una prohibida.|Cuando alguien acierta, todos ven las palabras prohibidas y el anfitrión confirma el punto si no se ha dicho ninguna.|Pasar salta la palabra sin puntos."},
  quesoy:{n:"¿Qué soy?",k:"qs",secs:35,rules:"Al que le toca adivinar pulsa «Ya lo tengo en la frente» y se pone el móvil en la frente, mirando a los demás.|Los demás (o su equipo) le dan pistas sin decir la palabra. La tele también la muestra: ¡que no la mire!|Acierto da +1 al que adivina (y a su equipo); Paso salta la palabra."},
- cadena:{n:"Cadena de palabras",k:"chain",secs:17,rules:"La PRIMERA sílaba de tu palabra tiene que ser la ÚLTIMA sílaba de la anterior: ca·SA → SA·po vale, SAL·to no.|Solo valen palabras del diccionario (con plurales y verbos conjugados) y no se pueden repetir.|Cada turno tiene su tiempo. Si se te acaba, el que dijo la última palabra válida gana +1.|El anfitrión puede anular una palabra con ❌ no vale."},
+ cadena:{n:"Cadena de palabras",k:"chain",secs:17,rules:"Modo POR SÍLABAS: la PRIMERA sílaba de tu palabra tiene que ser la ÚLTIMA sílaba de la anterior (ca·SA → SA·po vale, SAL·to no). Si se te acaba el tiempo, el que dijo la última palabra válida gana +1.|Modo POR 3 LETRAS: tu palabra tiene que empezar por las 3 últimas letras de la anterior (camPAN → PANtalón). Cada palabra válida suma +1 al que la dice, hasta que alguien falla.|Solo valen palabras del diccionario (con plurales y verbos conjugados) y no se pueden repetir.|El anfitrión puede anular una palabra con ❌ no vale (en modo 3 letras, se le quita ese punto)."},
  pictionary:{n:"Pictionary",k:"pic",secs:85,rules:"Uno dibuja la palabra en su móvil (colores, goma, fino o grueso, borrar) y los demás ven el dibujo en directo.|Los demás escriben qué es; la pista muestra cuántas letras tiene.|Acertar da +1 al que adivina y +1 al que dibuja.|Por equipos: adivina su equipo y en el último tercio del tiempo los rivales pueden robar el punto."},
  canta:{n:"Canta la palabra",k:"turn",secs:35,rules:"Al que le toca ve la palabra 5 segundos (en español, inglés o los dos).|Pulsa ¡Empezar a cantar! y tiene que cantar una canción que la lleve antes de que acabe el tiempo.|El anfitrión decide si vale (+1) y puede comprobarla en Spotify, Musixmatch o Genius.|Si falla, ¡rebote!: cualquier otro jugador (o equipo rival) pulsa «La canto yo» y si la canta se lleva el punto. El turno sigue su orden normal."}
 };
@@ -2096,7 +2096,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"mix",dif:"m",fam:0,vueltas:1}}
+function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"mix",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
 function wake(){const w=()=>{try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}};w();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")w()})}
@@ -2200,7 +2200,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  const K=GAMES[g].k,TT=secs(g)*1000*(["trivial","banderas","calculo"].includes(g)?{f:1.5,m:1,d:.6}[DIF()]:1);o.imp=null;o.res=null;o.vr=null;o.vs=null;o.gu=null;
  if(K==="speed"||K==="all")Object.assign(o,{end:t+TT,tot:TT,sub:null});
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
- else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:lastSyl(w0),ch:[{w:w0,n:""}],used:[norm(w0)],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
+ else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[norm(w0)],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
  else if(K==="imp"&&ONE()){const M=[];ps().forEach(p=>{const ns=(p.m||"").split(",").map(x=>x.trim()).filter(Boolean);(ns.length?ns:[p.n]).forEach(n=>M.push({n,t:p.t}))});const ix=sh([...M.keys()],Math.random),n=M.length>12?3:M.length>6?2:1,mi=ix.slice(0,n);
   Object.assign(o,{M,mi,ord:sh([...M.keys()],Math.random),ri:0,oi:0,vi:0,pv:null,sub:"pass",end:null,tot:null})}
  else if(K==="imp"){const l=sh(ps().filter(p=>onl(p.u)),Math.random),n=l.length>12?3:l.length>6?2:1,imp={};l.slice(0,n).forEach(p=>imp[p.u]=true);Object.assign(o,{imp,ord:sh(l.map(p=>p.u),Math.random),oi:0,sub:"talk",end:null,tot:null})}
@@ -2224,8 +2224,16 @@ function lastSyl(w){let r=norm(SYL(w).pop());if(r.startsWith("rr"))r=r.slice(1);
 function firstSyl(w){return norm(SYL(w)[0])}
 let DIC=null,dicLoad=null;
 function loadDic(){if(DIC||dicLoad)return dicLoad;dicLoad=fetch("palabras.txt").then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{DIC=new Set(t.split("\n"));if(room.st?.g==="cadena")render()}).catch(()=>{dicLoad=null});return dicLoad}
+const CL3=()=>room.cfg?.cadMode==="let";
+const last3=w=>norm(w).slice(-3);
+const chainKey=w=>CL3()?last3(w):lastSyl(w);
 function canChain(st){const p=(room.players||{})[me.uid];if(!p)return false;if(!team())return st.sg===me.uid;return who("cadena")==="one"?st.sg===me.uid:p.t===st.stm}
 async function chainEnd(st,why){const P=room.players||{},T=team(),one=!T||who("cadena")==="one",up={};let w,res;
+ if(CL3()){const cnt={};(st.ch||[]).slice(1).forEach(x=>{if(x.n)cnt[x.n]=(cnt[x.n]||0)+1});
+  if(why==="t")res=`⏰ Se acabó el tiempo de <b>${esc(one?(P[st.sg]?.n||""):"Equipo "+tname(st.stm))}</b>. ¡Fin de la cadena!`;
+  else{const u=st.lw;res=`❌ «${esc(st.cw)}» no vale (${esc(P[u]?.n||"")}): se le quita ese punto.`;if(u&&P[u]){up["sc/"+u]=SV.increment(-1);if(T&&P[u].t>=0)up["sct/"+P[u].t]=SV.increment(-1)}}
+  res+=`<br><b>⛓️ Cadena (${(st.ch||[]).length} palabras)</b>`+rowsH((st.ch||[]).map((x,k)=>({l:`${k+1}. ${esc(x.w)}`,c:k&&!(why!=="t"&&k===(st.ch||[]).length-1)?"+1":"",s:x.n?esc(x.n):"Palabra inicial",b:why!=="t"&&k===(st.ch||[]).length-1})));
+  if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);return upd({ph:"reveal",end:now()+8000,tot:8000,pz:false,win:null,sub:null,res})}
  if(why==="t"){w=st.lw;res=`⏰ Se acabó el tiempo de <b>${esc(one?(P[st.sg]?.n||""):"Equipo "+tname(st.stm))}</b>.`}else{w=st.pw;res=`❌ «${esc(st.cw)}» no vale (${esc(P[st.lw]?.n||"")}).`}
  if(w&&P[w]){up["sc/"+w]=SV.increment(1);if(T&&P[w].t>=0)up["sct/"+P[w].t]=SV.increment(1);res+=` +1 para <b>${esc(P[w].n)}</b>${T&&P[w].t>=0?" · Equipo "+tname(P[w].t):""}.`}else res+=" Nadie puntúa.";
  res+=`<br><b>⛓️ Cadena (${(st.ch||[]).length} palabras)</b>`+rowsH((st.ch||[]).map((x,k)=>({l:`${k+1}. ${esc(x.w)}`,c:"",s:x.n?esc(x.n):"Palabra inicial"})));
@@ -2355,8 +2363,11 @@ const A={
   if(!/^[a-z]+$/i.test(v.normalize("NFD").replace(/[\u0300-\u036f]/g,"")))return bad("Escribe una sola palabra");if(n.length<3)return bad("Mínimo 3 letras");
   if(!DIC){loadDic();return bad("Cargando el diccionario… prueba otra vez en un momento")}
   if(!DIC.has(n))return bad("«"+v+"» no está en el diccionario");
-  if(firstSyl(v)!==st.sy)return bad("Su primera sílaba es «"+SYL(v)[0].toUpperCase()+"» y tiene que ser «"+String(st.sy).toUpperCase()+"» ("+SYL(v).join("-")+")");if((st.used||[]).includes(n))return bad("Esa ya ha salido");
-  const ti=(st.ti||0)+1,TT=secs("cadena")*1000;i.value="";upd({cw:v,sy:lastSyl(v),ch:[...(st.ch||[]),{w:v,n:room.players[me.uid].n}],used:[...(st.used||[]),n],pw:st.lw||"",lw:me.uid,ti,...turnP(ti),end:now()+TT,tot:TT,pz:false})},
+  if(CL3()){if(!n.startsWith(st.sy))return bad("Tiene que empezar por «"+String(st.sy).toUpperCase()+"»");if(n===st.sy&&n.length===3&&norm(st.cw)===n)return bad("Esa ya ha salido")}
+  else if(firstSyl(v)!==st.sy)return bad("Su primera sílaba es «"+SYL(v)[0].toUpperCase()+"» y tiene que ser «"+String(st.sy).toUpperCase()+"» ("+SYL(v).join("-")+")");if((st.used||[]).includes(n))return bad("Esa ya ha salido");
+  const ti=(st.ti||0)+1,TT=secs("cadena")*1000,mp=room.players[me.uid];i.value="";if(f)f.textContent="";
+  if(CL3()){const up={["sc/"+me.uid]:SV.increment(1)};if(team()&&mp.t>=0)up["sct/"+mp.t]=SV.increment(1);db.ref(`rooms/${code}`).update(up);toast("+1 💥");flash("#3fdc8f");vib(60)}
+  upd({cw:v,sy:chainKey(v),ch:[...(st.ch||[]),{w:v,n:room.players[me.uid].n}],used:[...(st.used||[]),n],pw:st.lw||"",lw:me.uid,ti,...turnP(ti),end:now()+TT,tot:TT,pz:false})},
  noVale(){const st=room.st;if(st.ph==="round"&&st.lw)chainEnd(st,"x")},
  pcol(c){pc.c=c;pc.w=c==="#ffffff"?24:(pc.w===24?5:pc.w);render()},
  pw(v){pc.w=+v;render()},
@@ -2479,7 +2490,7 @@ function cfgV(c){const seg=(k,o)=>`<div class="row">${o.map(([v,l])=>`<button da
  const L=c.lang||"mix";
  h+=`</ul><label>Idioma en Canta la palabra</label><select data-c="lang"><option value="mix" ${L==="mix"?"selected":""}>Los dos</option><option value="es" ${L==="es"?"selected":""}>Español</option><option value="en" ${L==="en"?"selected":""}>Inglés</option></select>`;
  h+=room.tv?`<label>Estilo de la tele</label>${seg("tvTema",[["","El de la tele"],["a","Escenario"],["b","Neón"],["d","Fiesta"],["e","Cómic"]])}`:"";
- h+=`<label>Dificultad (Trivial, Banderas y Cálculo)</label>${seg("dif",[["f","Fácil"],["m","Media"],["d","Difícil"]])}<label>Modo familia (sin alcohol, violencia…)</label>${seg("fam",[[0,"No"],[1,"Sí"]])}`;
+ h+=`<label>Cadena de palabras</label>${seg("cadMode",[["sil","Por sílabas"],["let","Por 3 letras"]])}<label>Dificultad (Trivial, Banderas y Cálculo)</label>${seg("dif",[["f","Fácil"],["m","Media"],["d","Difícil"]])}<label>Modo familia (sin alcohol, violencia…)</label>${seg("fam",[[0,"No"],[1,"Sí"]])}`;
  h+=room.tv?`<div class="muted">✓ Tele conectada</div>`:`<div class="row"><input id="pin" type="text" inputmode="numeric" placeholder="PIN de la tele"><button data-a="linkTv">Vincular tele</button></div>`;
  return h+`<button class="pri" data-a="start">¡Empezar!</button></div>`}
 function pickV(st,tv){const left=cfgGames().filter(g=>!(st.done||{})[g]);let nm="",mine=false;
@@ -2510,8 +2521,8 @@ function roundV(st,tv){const g=GAMES[st.g],it=item(st.g,st.p,st.r),hd=`<div clas
  if(tv&&it.opts)h+=`<div class="row opts${st.g==="colores"?" nocol":""}" style="justify-content:center">${it.opts.map(o=>`<button tabindex="-1" style="flex:1 1 40%;padding:2.2vh;font-size:1.2em;pointer-events:none">${esc(o)}</button>`).join("")}</div>`;
  return h+`</div>`+(tv?score(true):"")}
 function chainV(st,tv,it,hd){const P=room.players,can=!tv&&canChain(st),C=!tv&&amCtrl(),one=!team()||who("cadena")==="one",nm=one?(P[st.sg]?.n||"?"):"Equipo "+tname(st.stm),ch=st.ch||[];
- let h=`<div class="box center">${hd}<div class="muted">${ch.slice(-6,-1).map(x=>esc(x.w)).join(" → ")}${ch.length>1?" → ":""}<b style="color:var(--fg)">${SYL(st.cw).map((x,k,a)=>k===a.length-1?`<u style="color:var(--accent)">${esc(x)}</u>`:esc(x)).join("·")}</b></div><div>Turno de <b>${esc(nm)}</b> ${team()?tdot(st.stm):""}</div><div>Primera sílaba tiene que ser</div><div class="stage"><div class="big">${esc(String(st.sy||"").toUpperCase())}</div>${CLK}</div>`;
- if(can)h+=`<form data-f="chainSend" class="row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Palabra que empiece por la sílaba ${esc(st.sy||"")}"><button class="pri">Enviar</button></form><div id="fb" class="muted center"></div>`;
+ let h=`<div class="box center">${hd}<div class="muted">${ch.slice(-6,-1).map(x=>esc(x.w)).join(" → ")}${ch.length>1?" → ":""}<b style="color:var(--fg)">${CL3()?(()=>{const w=String(st.cw);return esc(w.slice(0,-3))+`<u style="color:var(--accent)">${esc(w.slice(-3))}</u>`})():SYL(st.cw).map((x,k,a)=>k===a.length-1?`<u style="color:var(--accent)">${esc(x)}</u>`:esc(x)).join("·")}</b></div><div>Turno de <b>${esc(nm)}</b> ${team()?tdot(st.stm):""}</div><div>${CL3()?"Tiene que empezar por":"Primera sílaba tiene que ser"}</div><div class="stage"><div class="big">${esc(String(st.sy||"").toUpperCase())}</div>${CLK}</div>`;
+ if(can)h+=`<form data-f="chainSend" class="row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Palabra que empiece por ${CL3()?"":"la sílaba "}${esc(st.sy||"")}"><button class="pri">Enviar</button></form><div id="fb" class="muted center"></div>`;
  if(C&&st.lw)h+=`<button class="bad" data-a="noVale">❌ «${esc(st.cw)}» no vale</button>`;
  return h+`</div>`+(tv?score(true):"")}
 function picV(st,tv,it,hd){const P=room.players,nm=P[st.sg]?.n||"?",D=!tv&&st.sg===me.uid,rid=st.gi+"_"+st.r,mp=P[me.uid];
