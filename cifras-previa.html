@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cifras · previa</title>
+<style>
+:root{--bg:#140f24;--panel:#211936;--line:#3a2f5a;--fg:#f4effc;--muted:#a99cc8;--accent:#ffcf3f;--ok:#3fdc8f;--bad:#ff5d73;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background-image:radial-gradient(ellipse 70% 45% at 50% 0%,#3b2a6b 0%,transparent 70%);min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+h1{margin:0;text-align:center;color:var(--accent);font-size:1.5em}
+.muted{color:var(--muted)}.center{text-align:center}
+.target{font-size:clamp(3rem,18vw,5rem);font-weight:900;text-align:center;letter-spacing:.06em;color:var(--accent);line-height:1}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.n{height:62px;border:0;border-radius:12px;font:900 1.7em system-ui;background:#fff;color:#1a1230;box-shadow:0 4px 0 #0006;cursor:pointer}
+.n.res{background:#c7f9dd}.n.sel{outline:4px solid var(--accent);outline-offset:2px}.n:disabled{opacity:.12;box-shadow:none}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.op{height:58px;border:0;border-radius:12px;font:900 1.8em system-ui;background:var(--line);color:var(--fg);cursor:pointer}
+.op.sel{background:var(--accent);color:#1a1230}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1}
+button.b{font:700 1em system-ui;border:0;border-radius:10px;padding:12px;background:var(--line);color:var(--fg);cursor:pointer}
+button.pri{background:var(--accent);color:#1a1230}
+.hist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;font-weight:700}
+.hist li{background:var(--bg);border-radius:8px;padding:6px 10px}
+.best{font-size:1.15em;text-align:center}.ex{color:var(--ok);font-weight:900}
+.msg{min-height:1.3em;text-align:center;color:var(--bad);font-weight:700}
+.tag{display:inline-block;background:var(--bad);color:#fff;border-radius:99px;padding:2px 10px;font-size:.8em;font-weight:800;letter-spacing:.08em}
+ol{margin:0;padding-left:1.2em}
+</style></head><body><div class="wrap">
+<div class="center"><span class="tag">PREVIA · NO ES EL JUEGO REAL</span></div>
+<h1>🔢 Cifras</h1>
+<div class="box"><b>Cómo se juega</b><ol>
+<li>Sale un número objetivo entre 101 y 999 y 6 números (casi siempre del 1 al 10, a veces 25, 50, 75 o 100).</li>
+<li>Toca un número, una operación y otro número: los dos se juntan en el resultado (en verde), que puedes volver a usar.</li>
+<li>Cada número se usa una sola vez. Las restas tienen que dar positivo y las divisiones, exactas.</li>
+<li>Tienes 60 segundos. Siempre se guarda tu resultado más cercano. Al final puntúa quien llegue exacto; si nadie, el más cercano.</li>
+</ol></div>
+<div class="box">
+ <div class="center muted">Llega a…</div>
+ <div class="target" id="tg"></div>
+ <div class="nums" id="nums"></div>
+ <div class="ops" id="ops"></div>
+ <div class="msg" id="msg"></div>
+ <div class="best" id="best"></div>
+ <ul class="hist" id="hist"></ul>
+ <div class="row"><button class="b" id="undo">↩ Deshacer</button><button class="b" id="reset">🔄 Empezar de nuevo</button></div>
+ <div class="row"><button class="b" id="sol">💡 Ver una solución</button><button class="b pri" id="newg">🎲 Otra tirada</button></div>
+ <div id="solb" class="muted"></div>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);let T,start,tiles,hist,sel=null,op=null,best;
+function roll(){const used=new Set(),cnt={},a=[];while(a.length<6){if(Math.random()<.75){const n=1+Math.floor(Math.random()*10);if((cnt[n]||0)>=2)continue;cnt[n]=(cnt[n]||0)+1;a.push(n)}else{const n=[25,50,75,100][Math.floor(Math.random()*4)];if(used.has(n))continue;used.add(n);a.push(n)}}return a}
+function newGame(){T=101+Math.floor(Math.random()*899);start=roll();reset();$("#solb").textContent=""}
+function reset(){tiles=start.map(v=>({v,used:false,res:false}));hist=[];sel=null;op=null;best=null;upd()}
+function apply(a,b,o){if(o==="+")return a+b;if(o==="−")return a>b?a-b:null;if(o==="×")return a*b;if(o==="÷")return b&&a%b===0?a/b:null}
+function track(v){if(best===null||Math.abs(T-v)<Math.abs(T-best))best=v}
+function tap(k){const t=tiles[k];if(t.used)return;$("#msg").textContent="";
+ if(sel===null||op===null){sel=k;upd();return}
+ if(k===sel){sel=null;op=null;upd();return}
+ const a=tiles[sel].v,b=t.v,r=apply(a,b,op);
+ if(r===null){$("#msg").textContent=op==="−"?"La resta tiene que dar positivo":"La división tiene que ser exacta";return}
+ tiles[sel].used=true;t.used=true;tiles.push({v:r,used:false,res:true});hist.push({s:sel,k,line:`${a} ${op} ${b} = ${r}`});track(r);sel=null;op=null;upd()}
+function upd(){$("#tg").textContent=T;start.forEach(track);
+ $("#nums").innerHTML=tiles.map((t,k)=>`<button class="n ${t.res?"res":""} ${k===sel?"sel":""}" ${t.used?"disabled":""} onclick="tap(${k})">${t.v}</button>`).join("");
+ $("#ops").innerHTML=["+","−","×","÷"].map(o=>`<button class="op ${o===op?"sel":""}" onclick="setOp('${o}')">${o}</button>`).join("");
+ $("#hist").innerHTML=hist.map(h=>`<li>${h.line}</li>`).join("");
+ const d=Math.abs(T-best);$("#best").innerHTML=d===0?`<span class="ex">🎯 ¡EXACTO! ${best}</span>`:`Tu más cercano: <b>${best}</b> (a ${d})`}
+function setOp(o){if(sel===null){$("#msg").textContent="Primero toca un número";return}op=o;upd()}
+$("#undo").onclick=()=>{const h=hist.pop();if(!h)return;tiles.pop();tiles[h.s].used=false;tiles[h.k].used=false;sel=null;op=null;upd()};
+$("#reset").onclick=reset;$("#newg").onclick=newGame;
+$("#sol").onclick=()=>{$("#solb").textContent="Buscando…";setTimeout(()=>{let bd=1e9,bs=null;const S=(ns,st)=>{if(bd===0)return;for(let i=0;i<ns.length;i++){const d=Math.abs(T-ns[i].v);if(d<bd){bd=d;bs=ns[i].s}}
+ for(let i=0;i<ns.length;i++)for(let j=0;j<ns.length;j++){if(i===j)continue;const a=ns[i],b=ns[j];for(const o of ["+","−","×","÷"]){if((o==="+"||o==="×")&&i>j)continue;const r=apply(a.v,b.v,o);if(r===null||r===a.v&&(o==="×"||o==="÷"))continue;const rest=ns.filter((_,k)=>k!==i&&k!==j);rest.push({v:r,s:[...a.s,...b.s,`${a.v} ${o} ${b.v} = ${r}`]});S(rest);if(bd===0)return}}};
+ S(start.map(v=>({v,s:[]})));$("#solb").innerHTML=(bd===0?"🎯 Exacto: ":`Lo más cerca posible (a ${bd}): `)+(bs.length?bs.join(" → "):"usar un número tal cual")},30)};
+newGame();
+</script></body></html>
