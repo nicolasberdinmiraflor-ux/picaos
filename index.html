@@ -141,10 +141,13 @@ body.kbon #kb{display:flex}body.kbon{padding-bottom:var(--kbh,170px)}body.kbon .
 #kb button.w{flex:1.6 1 0}#kb button.sp{flex:4 1 0}#kb button.go{flex:2.2 1 0;background:var(--accent);color:#1a1230;border:0}
 #kb button:active{transform:scale(.94);filter:brightness(1.3)}
 body.t-e #kb button{border:2px solid #1f1b16}
-.tiles{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.tile{flex:1 1 0;min-width:0;max-width:54px;height:min(12vw,62px);padding:0;font-size:1.6em;font-weight:900;background:var(--accent);color:#1a1230;border-radius:10px;box-shadow:0 4px 0 #0006}
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:440px;margin:6px auto;width:100%}
+.tile{min-width:0;height:min(17vw,78px);padding:0;font-size:2.2em;font-weight:900;background:var(--accent);color:#1a1230;border-radius:10px;box-shadow:0 4px 0 #0006}
 .tile.used{opacity:.2}.tile:disabled{opacity:1}
-body.tv .tile{max-width:110px;height:min(14vh,120px);font-size:2.6em}
+body.tv .tiles{max-width:900px;grid-template-columns:repeat(10,1fr)}body.tv .tile{height:min(14vh,120px);font-size:2.6em}
+.hkeys{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;max-width:480px;margin:8px auto 0;width:100%}
+.hkeys button{height:min(12vw,52px);padding:0;font-size:1.3em;font-weight:900}
+.hkeys button.hit{background:var(--ok);color:#06281a;opacity:.85}.hkeys button.miss{background:var(--bad);color:#2e0710;opacity:.45}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap"></head>
 <body><div id="app" class="wrap"><div class="logo"><div class="lt">PICAOS</div><div class="lr">⚡</div><div class="ll">Aquí se viene a ganar</div><div class="li">🔤 🎤 ➗ 🎨 🕵️ ❓</div></div><p class="center muted">Conectando…</p></div>
@@ -173,10 +176,10 @@ const GAMES={
  colmena:{n:"Mente colmena",k:"all",secs:35,rules:"Sale un tema y cada uno escribe lo primero que se le ocurra.|Puntúas +1 si coincides con la respuesta más repetida (por equipos, con la de tu equipo).|No importan mayúsculas, tildes ni artículos: «La manzana» = «manzana».|Al final se ve lo que ha escrito cada uno."},
  impostor:{n:"El impostor",k:"imp",secs:95,rules:"Mantén pulsado 👁 para ver tu palabra; al soltar se esconde. El impostor ve «ERES EL IMPOSTOR».|Se sortea un orden: cuando te toque, di una pista sin decir la palabra y pulsa Siguiente.|Cuando todos estéis de acuerdo, el anfitrión pulsa ¡a votar! y cada uno toca a quien sospecha (35 s).|Si lo pilláis: +1 para todos los demás. Si no: el anfitrión elige otra ronda con la misma palabra o revelar (+2 para el impostor).|Si pilláis al impostor, tiene 30 segundos para adivinar la palabra: si acierta, gana +1 y nadie más puntúa esa ronda.|Por equipos: cada voto acertado da +1 a tu equipo y cada voto fallado de un equipo rival da +1 al equipo del impostor. Los compañeros del impostor solo suman si aciertan y el voto del impostor no cuenta. Si los equipos son desiguales, los votos se compensan.|Un móvil por equipo: se juega pasándose el móvil del anfitrión; cada uno ve su palabra en secreto, da su pista y vota con ese móvil. Se puntúa igual."},
  tabu:{n:"Tabú",k:"tabu",secs:50,rules:"Uno describe la palabra sin decir las 3 palabras prohibidas; los demás la adivinan en voz alta.|Los que adivinan ESCRIBEN la palabra en su móvil (vale en plural o sin tildes). Individual: ganan +1 el que acierta y el que describe.|Por equipos: escribe su equipo y el acierto da +1 al equipo. Con un móvil por equipo, el que describe pulsa Acertada. El equipo rival ve la palabra y pulsa 🚫 ¡Tabú! si se dice una prohibida.|Cuando alguien acierta, todos ven las palabras prohibidas y el anfitrión confirma el punto si no se ha dicho ninguna.|Pasar salta la palabra sin puntos."},
- quesoy:{n:"¿Qué soy?",k:"qs",secs:35,rules:"Al que le toca adivinar pulsa «Ya lo tengo en la frente» y se pone el móvil en la frente, mirando a los demás.|Los demás (o su equipo) le dan pistas sin decir la palabra. La tele también la muestra: ¡que no la mire!|Acierto da +1 al que adivina (y a su equipo); Paso salta la palabra."},
  cadena:{n:"Cadena de palabras",k:"chain",secs:17,rules:"Modo POR SÍLABAS: la PRIMERA sílaba de tu palabra tiene que ser la ÚLTIMA sílaba de la anterior (ca·SA → SA·po vale, SAL·to no). Si se te acaba el tiempo, el que dijo la última palabra válida gana +1.|Modo POR 3 LETRAS: tu palabra tiene que empezar por las 3 últimas letras de la anterior (camPAN → PANtalón). Cada palabra válida suma +1 al que la dice, hasta que alguien falla.|Solo valen palabras del diccionario (con plurales y verbos conjugados) y no se pueden repetir.|El anfitrión puede anular una palabra con ❌ no vale (en modo 3 letras, se le quita ese punto)."},
  letras:{n:"La palabra más larga",k:"long",secs:65,rules:"Salen 10 letras al azar (con 3, 4 o 5 vocales).|Toca las letras para formar la palabra MÁS LARGA posible; cada letra se usa una sola vez y no importan las tildes.|Puedes enviar varias veces: cuenta la última que envíes. Solo valen palabras del diccionario.|Al acabar el tiempo, la palabra más larga gana +1 (si hay empate, todos los empatados). También se muestra la más larga que se podía formar."},
  pictionary:{n:"Pictionary",k:"pic",secs:85,rules:"Uno dibuja la palabra en su móvil (colores, goma, fino o grueso, borrar) y los demás ven el dibujo en directo.|Los demás escriben qué es; la pista muestra cuántas letras tiene.|Acertar da +1 al que adivina y +1 al que dibuja.|Por equipos: adivina su equipo y en el último tercio del tiempo los rivales pueden robar el punto."},
+ ahorcado:{n:"Ahorcado",k:"hang",secs:0,rules:"Todos tienen la MISMA palabra, pero cada uno juega por su cuenta en su móvil.|Toca letras para descubrirla. Tienes 6 fallos: cabeza, cuerpo, dos brazos y dos piernas.|No hay tiempo: gana +1 el primero que descubra la palabra entera. Si todos se quedan ahorcados, nadie puntúa."},
  canta:{n:"Canta la palabra",k:"turn",secs:35,rules:"Al que le toca ve la palabra 5 segundos (en español, inglés o los dos).|Pulsa ¡Empezar a cantar! y tiene que cantar una canción que la lleve antes de que acabe el tiempo.|El anfitrión decide si vale (+1) y puede comprobarla en Spotify, Musixmatch o Genius.|Si falla, ¡rebote!: cualquier otro jugador (o equipo rival) pulsa «La canto yo» y si la canta se lleva el punto. El turno sigue su orden normal."}
 };
 const TEAMS=[["Rojo","#ff5d73"],["Azul","#4da3ff"],["Verde","#3fdc8f"],["Amarillo","#ffcf3f"]];
@@ -2038,10 +2041,11 @@ const TK=`¿Cuántas patas tiene un perro?|4|2|6|8
  CP.forEach(([p,c],k)=>{const w=[];for(let j=1;w.length<3;j++)w.push(CP[(k+j*4)%CP.length][1]);TK.push([`¿Cuál es la capital de ${p}?`,c,...w])});
  while(TK.length<266){const a=1+Math.floor(gr()*10),b=1+Math.floor(gr()*10),su=gr()<.7,x=su?a:Math.max(a,b),y=su?b:Math.min(a,b),r=su?x+y:x-y,w=[r+1,r+2,r>0?r-1:r+3];TK.push([`¿Cuánto es ${x} ${su?"+":"−"} ${y}?`,String(r),...w.map(String)])}}
 {const mix=(a,sd)=>{const rn=R(sd);for(let i=a.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[a[i],a[j]]=[a[j],a[i]]}};mix(PAL,101);mix(CES,102);mix(CEN,103);mix(TB,104);mix(TQ,105);mix(TK,106);mix(CM,107);mix(SP,108);mix(PAISES,109)}
+const AH=PAL.filter(w=>norm(w).length>=5&&!/\s/.test(w));
 const COLS=[["ROJO","#ff3b3b"],["AZUL","#3b82ff"],["VERDE","#22c55e"],["AMARILLO","#facc15"],["MORADO","#a855f7"],["NARANJA","#fb923c"],["ROSA","#f472b6"],["BLANCO","#ffffff"]];
 const cap=w=>String(w).charAt(0).toUpperCase()+String(w).slice(1);
 const sh=(a,rn)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let me=null,role="",code="",room={},refs=[],busy=false,booted=false,ansRef=null,ansRid="",ans={},myFb="",myAns="",lwSel={rid:"",sel:[],sent:"",msg:""},lastH="",lastNode=null,lastScr="",seen=new Set(),shownSc={},lastBeep="",prevKey="",lastSpoke="",actx=null,picSteal=false,cv=null,cx=null,drRef=null,drRid="",drawing=null,pc={c:"#111111",w:5},qsShown="",tickT=null;
+let me=null,role="",code="",room={},refs=[],busy=false,booted=false,ansRef=null,ansRid="",ans={},myFb="",myAns="",hgS={rid:"",g:[],f:0,done:0},lwSel={rid:"",sel:[],sent:"",msg:""},lastH="",lastNode=null,lastScr="",seen=new Set(),shownSc={},lastBeep="",prevKey="",lastSpoke="",actx=null,picSteal=false,cv=null,cx=null,drRef=null,drRid="",drawing=null,pc={c:"#111111",w:5},qsShown="",tickT=null;
 
 // ---------- Contenido ----------
 const BAD=/\b(cerveza|vino|whiskey|wine|tequila|champagne|champan|alcohol|coctel|casino|ruleta|loteria|apostar|diablo|demonio|infierno|devil|hell|veneno|sangre|blood|muerte|muerto|death|die|gun|bullet|guerra|war|carcel|ladron|traicion|brindis|bar|bandido|monster|vampiro|vampire|cana|copa|disco|discoteca|cuchillo|espada|sword|arrow|bomba)\b/;
@@ -2080,8 +2084,9 @@ function itemI(g,i){const rn=R(i*7919+g.length*104729);
   const VW={a:12,e:12,o:9,i:6,u:4},CW={s:7,r:7,n:7,d:5,l:6,c:5,t:5,m:4,p:3,b:2,g:2,v:1.5,y:1,h:1,f:1,z:1,j:.8,"ñ":.4,q:.35,x:.2,k:.1,w:.05},RARE="ñqxkw";
   const nv=3+Math.floor(rn()*3),L=[];for(let k=0;k<nv;k++)L.push(pk(VW));while(L.length<10){const c=pk(CW);if(RARE.includes(c)&&L.includes(c))continue;L.push(c)}
   if(L.includes("q")&&!L.includes("u"))L[0]="u";sh(L,rn);return{q:L.join(""),L,a:""}}
+ if(g==="ahorcado"){const w=AH[i%AH.length];return{q:w,a:w}}
  if(g==="sinon"){const e=SP[(i*41)%SP.length];const sn=e[0][0]==="S";return{h:`Escribe un <span style="background:${sn?"var(--ok)":"var(--bad)"};color:#111;padding:4px 14px;border-radius:99px;font-size:1.5em;font-weight:900">${sn?"SINÓNIMO":"ANTÓNIMO"}</span> de`,q:e[1].toUpperCase(),a:e[2].split(",").join("|")}}
- const lg=room.cfg?.lang||"mix",l=lg==="mix"?(i%2?"en":"es"):lg,li=l==="es"?CES:CEN,w=li[(lg==="mix"?i>>1:i)%li.length];return{q:w,a:w,l}}
+ const lg=room.cfg?.lang||"es",l=lg==="mix"?(i%2?"en":"es"):lg,li=l==="es"?CES:CEN,w=li[(lg==="mix"?i>>1:i)%li.length];return{q:w,a:w,l}}
 
 // ---------- Ayudas ----------
 const ps=()=>Object.entries(room.players||{}).map(([u,v])=>({u,...v})).sort((a,b)=>(a.j||0)-(b.j||0));
@@ -2105,7 +2110,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"mix",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
+function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
 function wake(){const w=()=>{try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}};w();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")w()})}
@@ -2156,6 +2161,7 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
    if(G().k==="chain"){if(t>=st.end)run(()=>chainEnd(st,"t"));return}
    if(G().k==="pic"){if(t>=st.end)return run(()=>reveal(null));listenAns(st);const w=picWin(st);if(w)run(()=>scorePic(st,w));return}
    if(G().k==="tabu"||G().k==="qs"){if(st.end&&t>=st.end)return run(()=>reveal(null));if(G().k==="tabu"&&st.sub==="play"&&!ONE()){listenAns(st);const w=tabuWin(st);if(w)run(()=>upd({sub:"check",pg:w,man:null,rem:Math.max(0,st.end-now()),end:null,pz:false}))}return}
+   if(G().k==="hang"){listenAns(st);const it=item(st.g,st.p,st.r),P=room.players||{},E=Object.entries(ans).filter(([u,v])=>v&&P[u]),ok=E.filter(([u,v])=>v.a&&okA(v.a,it)).sort((a,b)=>(a[1].t||0)-(b[1].t||0));if(ok.length)return run(()=>reveal({u:ok[0][0],t:P[ok[0][0]].t}));const on=ps().filter(p=>onl(p.u));if(on.length&&on.every(p=>(ans[p.u]||{}).x))run(()=>reveal(null));return}
    if(G().k==="long"){listenAns(st);if(t>=st.end)run(()=>scoreLong(st));return}
    if(G().k==="speed"){if(t>=st.end)return run(()=>reveal(null));listenAns(st);const w=winner(st);if(w)run(()=>reveal(w))}
    else if(st.sub==="think"&&t>=st.end)run(()=>upd({sub:"wait",end:null}));
@@ -2210,6 +2216,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  const K=GAMES[g].k,TT=secs(g)*1000*(["trivial","banderas","calculo"].includes(g)?{f:1.5,m:1,d:.6}[DIF()]:1);o.imp=null;o.res=null;o.vr=null;o.vs=null;o.gu=null;
  if(K==="speed"||K==="all"||K==="long")Object.assign(o,{end:t+TT,tot:TT,sub:null});
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
+ else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
  else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[norm(w0)],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
  else if(K==="imp"&&ONE()){const M=[];ps().forEach(p=>{const ns=(p.m||"").split(",").map(x=>x.trim()).filter(Boolean);(ns.length?ns:[p.n]).forEach(n=>M.push({n,t:p.t}))});const ix=sh([...M.keys()],Math.random),n=M.length>12?3:M.length>6?2:1,mi=ix.slice(0,n);
   Object.assign(o,{M,mi,ord:sh([...M.keys()],Math.random),ri:0,oi:0,vi:0,pv:null,sub:"pass",end:null,tot:null})}
@@ -2351,7 +2358,7 @@ const A={
  pick(g){upd({ph:"chosen",g})},
  ans(){const st=room.st,i=$("#ans");if(!i)return;const v=i.value.trim();if(!v)return;if(G().k==="all"){const rid=st.gi+"_"+st.r;if(myFb===rid+"s")return;db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({a:v,t:SV.TIMESTAMP});myFb=rid+"s";myAns=v;return render()}const it=item(st.g,st.p,st.r);
   if((st.g==="tabu"||st.g==="pictionary"?okP:okA)(v,it)){const rid=st.gi+"_"+st.r;db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({a:v,t:SV.TIMESTAMP});myFb=rid;i.value="";flash("#3fdc8f");vib(80);render()}
-  else{const f=$("#fb");if(f)f.textContent="✗ No es correcta";flash("#ff5d73");vib([40,40,40]);app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");i.select()}},
+  else{const f=$("#fb");if(f)f.textContent="✗ «"+v+"» no es correcta";flash("#ff5d73");vib([40,40,40]);app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake");i.value=""}},
  pickAns(v){const st=room.st,rid=st.gi+"_"+st.r;if(myFb===rid||myFb===rid+"x"||myFb===rid+"s"||!canAns(me.uid,st))return;if(G().k==="all"){db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({a:v,t:SV.TIMESTAMP});myFb=rid+"s";myAns=v;return render()}const it=item(st.g,st.p,st.r);if(okA(v,it)){db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({a:v,t:SV.TIMESTAMP});myFb=rid;flash("#3fdc8f");vib(80)}else{myFb=rid+"x";flash("#ff5d73");vib([40,40,40])}render()},
  vote(u){const st=room.st,rid=RID(st);if(myFb===rid+"s"||u===me.uid||st.sub!=="vote")return;db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({a:u,t:SV.TIMESTAMP});myFb=rid+"s";myAns=room.players[u]?.n||"";render()},
  impNext(){const st=room.st,o=st.ord||[];if(st.sub!=="talk"||!o.length)return;if(o[(st.oi||0)%o.length]!==me.uid&&!amCtrl())return;upd({oi:(st.oi||0)+1})},
@@ -2369,20 +2376,23 @@ const A={
  tbNo(v){const st=room.st,rid=RID(st)+(st.sub==="check"?"c":"");if(st.ph!=="round"||myFb===rid+"t")return;myFb=rid+"t";upd({ph:"reveal",end:now()+4500,tot:4500,pz:false,win:null,sub:null,res:v==="tabu"?"🚫 ¡Tabú! Se ha dicho una palabra prohibida":"⏭ Pasada"})},
  qsOk(){const st=room.st,rid=st.gi+"_"+st.r;if(st.ph!=="round"||myFb===rid+"t")return;myFb=rid+"t";reveal({u:st.sg,t:st.stm})},
  qsShow(){qsShown=room.st.gi+"_"+room.st.r;render()},
- chainSend(){const st=room.st,i=$("#ans"),f=$("#fb");if(!i||st.ph!=="round"||!canChain(st))return;const v=i.value.trim(),n=norm(v),bad=m=>{if(f)f.textContent="✗ "+m;i.select()};
+ chainSend(){const st=room.st,i=$("#ans"),f=$("#fb");if(!i||st.ph!=="round"||!canChain(st))return;const v=i.value.trim(),n=norm(v),bad=(m,k)=>{if(f)f.textContent="✗ "+m;if(!k)i.value="";flash("#ff5d73")};
   if(!/^[a-z]+$/i.test(v.normalize("NFD").replace(/[\u0300-\u036f]/g,"")))return bad("Escribe una sola palabra");if(n.length<3)return bad("Mínimo 3 letras");
-  if(!DIC){loadDic();return bad("Cargando el diccionario… prueba otra vez en un momento")}
+  if(!DIC){loadDic();return bad("Cargando el diccionario… prueba otra vez en un momento",1)}
   if(!DIC.has(n))return bad("«"+v+"» no está en el diccionario");
   if(CL3()){if(!n.startsWith(st.sy))return bad("Tiene que empezar por «"+String(st.sy).toUpperCase()+"»");if(n===st.sy&&n.length===3&&norm(st.cw)===n)return bad("Esa ya ha salido")}
   else if(firstSyl(v)!==st.sy)return bad("Su primera sílaba es «"+SYL(v)[0].toUpperCase()+"» y tiene que ser «"+String(st.sy).toUpperCase()+"» ("+SYL(v).join("-")+")");if((st.used||[]).includes(n))return bad("Esa ya ha salido");
   const ti=(st.ti||0)+1,TT=secs("cadena")*1000,mp=room.players[me.uid];i.value="";if(f)f.textContent="";
   if(CL3()){const up={["sc/"+me.uid]:SV.increment(1)};if(team()&&mp.t>=0)up["sct/"+mp.t]=SV.increment(1);db.ref(`rooms/${code}`).update(up);toast("+1 💥");flash("#3fdc8f");vib(60)}
   upd({cw:v,sy:chainKey(v),ch:[...(st.ch||[]),{w:v,n:room.players[me.uid].n}],used:[...(st.used||[]),n],pw:st.lw||"",lw:me.uid,ti,...turnP(ti),end:now()+TT,tot:TT,pz:false})},
+ hgTap(c){const st=room.st;if(st.ph!=="round"||hgS.rid!==RID(st)||hgS.done||hgS.g.includes(c))return;const w=item(st.g,st.p,st.r).q;hgS.g.push(c);
+  if([...w].some(x=>hk(x)===c)){vib(30);if([...w].every(x=>/\s/.test(x)||hgS.g.includes(hk(x)))){hgS.done=1;flash("#3fdc8f");vib([60,40,120]);db.ref(`rooms/${code}/ans/${RID(st)}/${me.uid}`).set({a:w,t:SV.TIMESTAMP})}}
+  else{hgS.f++;flash("#ff5d73");vib([40,40,40]);if(hgS.f>=6){hgS.done=2;db.ref(`rooms/${code}/ans/${RID(st)}/${me.uid}`).set({x:1,t:SV.TIMESTAMP})}}render()},
  lwTap(k){if(lwSel.rid!==RID(room.st))return;k=+k;if(lwSel.sel.includes(k))return;lwSel.sel.push(k);lwSel.msg="";render()},
  lwDel(){lwSel.sel.pop();lwSel.msg="";render()},
  lwClr(){lwSel.sel=[];lwSel.msg="";render()},
- lwSend(){const st=room.st;if(st.ph!=="round"||lwSel.rid!==RID(st))return;const it=item(st.g,st.p,st.r),w=lwSel.sel.map(k=>it.L[k]).join(""),bad=m=>{lwSel.msg="✗ "+m;flash("#ff5d73");render()};
-  if(w.length<3)return bad("Mínimo 3 letras");if(!DIC){loadDic();return bad("Cargando el diccionario… prueba otra vez")}if(!DIC.has(norm(w)))return bad("«"+w.toUpperCase()+"» no está en el diccionario");
+ lwSend(){const st=room.st;if(st.ph!=="round"||lwSel.rid!==RID(st))return;const it=item(st.g,st.p,st.r),w=lwSel.sel.map(k=>it.L[k]).join(""),bad=(m,k)=>{lwSel.msg="✗ "+m;if(!k)lwSel.sel=[];flash("#ff5d73");render()};
+  if(w.length<3)return bad("Mínimo 3 letras");if(!DIC){loadDic();return bad("Cargando el diccionario… prueba otra vez",1)}if(!DIC.has(norm(w)))return bad("«"+w.toUpperCase()+"» no está en el diccionario");
   db.ref(`rooms/${code}/ans/${RID(st)}/${me.uid}`).set({a:w,t:SV.TIMESTAMP});lwSel.sent=w;lwSel.msg="";flash("#3fdc8f");vib(60);render()},
  noVale(){const st=room.st;if(st.ph==="round"&&st.lw)chainEnd(st,"x")},
  pcol(c){pc.c=c;pc.w=c==="#ffffff"?24:(pc.w===24?5:pc.w);render()},
@@ -2503,7 +2513,7 @@ function cfgV(c){const seg=(k,o)=>`<div class="row">${o.map(([v,l])=>`<button da
  h+=`<label>Rondas por juego</label>${seg("rondas",[[3,"3"],[5,"5"],[10,"10"]])}<label>Juegos por turnos (Tabú, Pictionary, ¿Qué soy?, Canta): vueltas</label><div class="muted" style="font-size:.9em">1 vuelta = un turno para cada ${c.mode==="eq"?"equipo":"jugador"}</div>${seg("vueltas",[[1,"1 (mínimo)"],[2,"2"],[3,"3"]])}<label>Orden de los juegos</label>${seg("order",[["rand","Aleatorio"],["pick",T?"Lo eligen los equipos por turnos":"Lo eligen los jugadores por turnos"]])}`;
  h+=`<div class="row" style="justify-content:space-between"><label>Juegos y segundos${T?" · quién contesta":""}</label><button data-a="allG">Todos</button></div><ul class="list">`;
  for(const g in GAMES)h+=`<li><input type="checkbox" data-c="game" data-v="${g}" ${gs[g]?"checked":""} aria-label="${GAMES[g].n}"><span class="n">${GAMES[g].n}</span><input type="number" data-c="secs" data-v="${g}" value="${secs(g)}" min="5" max="300" step="5" aria-label="Segundos">${T?`<select data-c="who" data-v="${g}"><option value="all" ${who(g)==="all"?"selected":""}>Todo el equipo</option><option value="one" ${who(g)==="one"?"selected":""}>Solo uno</option></select>`:""}</li>`;
- const L=c.lang||"mix";
+ const L=c.lang||"es";
  h+=`</ul><label>Idioma en Canta la palabra</label><select data-c="lang"><option value="mix" ${L==="mix"?"selected":""}>Los dos</option><option value="es" ${L==="es"?"selected":""}>Español</option><option value="en" ${L==="en"?"selected":""}>Inglés</option></select>`;
  h+=room.tv?`<label>Estilo de la tele</label>${seg("tvTema",[["","El de la tele"],["a","Escenario"],["b","Neón"],["d","Fiesta"],["e","Cómic"]])}`:"";
  h+=`<label>Cadena de palabras</label>${seg("cadMode",[["sil","Por sílabas"],["let","Por 3 letras"]])}<label>Dificultad (Trivial, Banderas y Cálculo)</label>${seg("dif",[["f","Fácil"],["m","Media"],["d","Difícil"]])}<label>Modo familia (sin alcohol, violencia…)</label>${seg("fam",[[0,"No"],[1,"Sí"]])}`;
@@ -2518,12 +2528,13 @@ function spinV(st){const left=cfgGames().filter(g=>!(st.done||{})[g]),L=left.len
  return `<div class="box center"><h2>🎰 ¿Qué juego toca?</h2><div class="reel"><div style="--to:-${(seq.length-1)*64}px">${seq.map(g=>`<div>${GAMES[g].n}</div>`).join("")}</div></div><p class="muted">Quedan ${left.length} juegos</p></div>`+score(true)}
 function introV(st,tv){const g=GAMES[st.g]||{},T=team(),sg=Math.round(secs(st.g)*(["trivial","banderas","calculo"].includes(st.g)?{f:1.5,m:1,d:.6}[DIF()]:1));if(st.g==="cadena"||st.g==="letras")loadDic();
  const wh=T&&["speed","all","turn"].includes(g.k)?(who(st.g)==="one"?(g.k==="turn"?"Canta uno por equipo (va rotando)":"Contesta un portavoz por equipo (va rotando)"):(g.k==="turn"?"Canta todo el equipo":"Puede contestar todo el equipo")):"";
- return `<div class="box center"><div class="muted">Siguiente juego · ${st.gi} de ${cfgGames().length}</div><h1>${g.n}</h1><div class="box" style="text-align:left;background:var(--bg)"><h2>📋 Cómo se juega</h2><ul style="margin:0;padding-left:1.2em;font-size:1.05em;display:flex;flex-direction:column;gap:6px">${String(g.rules).split("|").map(x=>`<li>${x}</li>`).join("")}</ul>${wh&&!ONE()?`<p class="muted" style="margin:0">👥 ${wh}</p>`:""}${ONE()&&st.g==="impostor"?`<p style="margin:0">📱 <b>Un móvil por equipo:</b> se juega pasándose el móvil del anfitrión. Cada uno ve su palabra en secreto, se dan las pistas en orden y luego vota cada uno con ese móvil. Puntos: cada voto acertado da +1 a su equipo; cada voto fallado de un equipo rival da +1 al equipo del impostor; los compañeros del impostor solo suman si aciertan y el voto del impostor no cuenta.</p>`:""}${ONE()&&st.g==="pictionary"?`<p style="margin:0">📱 <b>Un móvil por equipo:</b> el equipo que dibuja adivina en voz alta y el que dibuja pulsa «Lo ha adivinado mi equipo». Los otros equipos ven la palabra para vigilar.</p>`:""}<p class="muted" style="margin:0">⏱ ${g.k==="imp"?"Pistas sin límite y 35 s para votar":sg+" s por ronda"} · ${NR()} rondas${TURNK.includes(g.k)?` (${room.cfg.vueltas||1} turno${(room.cfg.vueltas||1)>1?"s":""} para cada ${T?"equipo":"jugador"})`:""}</p></div><p class="muted">Empieza en…</p><div class="stage">${CLK}</div>${!tv&&amCtrl()?`<button class="pri" style="padding:16px" data-a="goNow">▶ Empezar ya</button>`:`<p class="muted">El anfitrión puede empezar antes</p>`}</div>`}
+ return `<div class="box center"><div class="muted">Siguiente juego · ${st.gi} de ${cfgGames().length}</div><h1>${g.n}</h1><div class="box" style="text-align:left;background:var(--bg)"><h2>📋 Cómo se juega</h2><ul style="margin:0;padding-left:1.2em;font-size:1.05em;display:flex;flex-direction:column;gap:6px">${String(g.rules).split("|").map(x=>`<li>${x}</li>`).join("")}</ul>${wh&&!ONE()?`<p class="muted" style="margin:0">👥 ${wh}</p>`:""}${ONE()&&st.g==="impostor"?`<p style="margin:0">📱 <b>Un móvil por equipo:</b> se juega pasándose el móvil del anfitrión. Cada uno ve su palabra en secreto, se dan las pistas en orden y luego vota cada uno con ese móvil. Puntos: cada voto acertado da +1 a su equipo; cada voto fallado de un equipo rival da +1 al equipo del impostor; los compañeros del impostor solo suman si aciertan y el voto del impostor no cuenta.</p>`:""}${ONE()&&st.g==="pictionary"?`<p style="margin:0">📱 <b>Un móvil por equipo:</b> el equipo que dibuja adivina en voz alta y el que dibuja pulsa «Lo ha adivinado mi equipo». Los otros equipos ven la palabra para vigilar.</p>`:""}<p class="muted" style="margin:0">⏱ ${g.k==="imp"?"Pistas sin límite y 35 s para votar":g.k==="hang"?"Sin límite de tiempo":sg+" s por ronda"} · ${NR()} rondas${TURNK.includes(g.k)?` (${room.cfg.vueltas||1} turno${(room.cfg.vueltas||1)>1?"s":""} para cada ${T?"equipo":"jugador"})`:""}</p></div><p class="muted">Empieza en…</p><div class="stage">${CLK}</div>${!tv&&amCtrl()?`<button class="pri" style="padding:16px" data-a="goNow">▶ Empezar ya</button>`:`<p class="muted">El anfitrión puede empezar antes</p>`}</div>`}
 function roundV(st,tv){const g=GAMES[st.g],it=item(st.g,st.p,st.r),hd=`<div class="muted center">${g.n} · Ronda ${st.r+1}/${NR()}${st.pz?" · ⏸ Pausa":""}</div>`;
  if(g.k==="turn")return cantaV(st,tv,it,hd);
  if(g.k==="imp")return impV(st,tv,it,hd);
  if(g.k==="chain")return chainV(st,tv,it,hd);
  if(g.k==="long")return longV(st,tv,it,hd);
+ if(g.k==="hang")return hangV(st,tv,it,hd);
  if(g.k==="pic")return picV(st,tv,it,hd);
  if(g.k==="tabu")return tabuV(st,tv,it,hd);
  if(g.k==="qs")return qsV(st,tv,it,hd);
@@ -2545,6 +2556,17 @@ async function scoreLong(st){const it=item(st.g,st.p,st.r),P=room.players||{},T=
  if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);
  const res=(win.length?`🏆 Gana${win.length>1?"n":""}: <b>${win.map(([u])=>esc(P[u].n)).join(", ")}</b> con ${best} letras (+1)`:"Nadie ha formado una palabra válida")+pos+rowsH(E.sort((a,b)=>norm(b[1]).length-norm(a[1]).length).map(([u,w])=>({l:esc(w.toUpperCase()),c:norm(w).length,s:esc(P[u].n)+(T&&P[u].t>=0?" "+tdot(P[u].t):""),w:norm(w).length===best})));
  return upd({ph:"reveal",end:now()+9000,tot:9000,pz:false,win:null,sub:null,res})}
+const hk=c=>String(c).toLowerCase().normalize("NFD").replace(/[\u0301\u0308]/g,"").normalize("NFC");
+function hangSVG(f){const s='stroke="currentColor" stroke-width="6" stroke-linecap="round" fill="none"',p=[`<circle cx="140" cy="62" r="18" ${s}/>`,`<line x1="140" y1="80" x2="140" y2="132" ${s}/>`,`<line x1="140" y1="94" x2="116" y2="116" ${s}/>`,`<line x1="140" y1="94" x2="164" y2="116" ${s}/>`,`<line x1="140" y1="132" x2="120" y2="164" ${s}/>`,`<line x1="140" y1="132" x2="160" y2="164" ${s}/>`];
+ return `<svg viewBox="0 0 200 190" style="width:min(42vw,190px);color:var(--fg)" aria-label="${f} fallos"><path d="M20 180H110M50 180V14H140V44" stroke="var(--muted)" stroke-width="6" stroke-linecap="round" fill="none"/>${p.slice(0,f).join("")}</svg>`}
+function hangV(st,tv,it,hd){const rid=RID(st),w=it.q;if(hgS.rid!==rid)hgS={rid,g:[],f:0,done:0};const ch=[...w],hit=c=>hgS.g.includes(hk(c)),
+  shown=ch.map(c=>/\s/.test(c)?"&nbsp;&nbsp;":(hit(c)||hgS.done?esc(c.toUpperCase()):"_")).join(" ");
+ if(tv){const P=room.players||{},n=ps().length;return `<div class="box center">${hd}<h2>🪢 Todos tienen la misma palabra</h2><div class="big" style="letter-spacing:.15em">${ch.map(c=>/\s/.test(c)?"&nbsp;":"_").join(" ")}</div><p class="muted">${ch.filter(c=>!/\s/.test(c)).length} letras · gana el primero que la descubra</p></div>`+score(true)}
+ let h=`<div class="box center">${hd}<div class="row" style="justify-content:center;gap:16px">${hangSVG(hgS.f)}<div><div class="muted">Fallos</div><div style="font-size:2em;font-weight:900;color:${hgS.f>=5?"var(--bad)":"var(--fg)"}">${hgS.f}/6</div></div></div><div class="big" style="letter-spacing:.12em;font-size:clamp(1.6rem,8vw,3rem)">${shown}</div>`;
+ if(hgS.done===2)h+=`<p style="color:var(--bad)"><b>🪢 ¡Ahorcado!</b> Espera a que termine la ronda.</p>`;
+ else if(hgS.done===1)h+=`<p style="color:var(--ok)"><b>✓ ¡La has descubierto!</b> Esperando…</p>`;
+ else h+=`<div class="hkeys">${[..."abcdefghijklmnñopqrstuvwxyz"].map(c=>{const u=hgS.g.includes(c),ok=u&&ch.some(x=>hk(x)===c);return `<button data-a="hgTap" data-v="${c}" ${u?"disabled":""} class="${u?(ok?"hit":"miss"):""}">${c.toUpperCase()}</button>`}).join("")}</div>`;
+ return h+`</div>`}
 function longV(st,tv,it,hd){const rid=RID(st);if(lwSel.rid!==rid)lwSel={rid,sel:[],sent:"",msg:""};const L=it.L,cur=lwSel.sel.map(k=>L[k]).join("");
  let h=`<div class="box center">${hd}<p class="muted">Forma la palabra más larga</p><div class="tiles">${L.map((c,k)=>`<button class="tile ${lwSel.sel.includes(k)?"used":""}" ${tv?"disabled":""} data-a="lwTap" data-v="${k}">${esc(c.toUpperCase())}</button>`).join("")}</div><div class="stage">`;
  if(!tv)h+=`<div class="big" style="letter-spacing:.08em;min-height:1.2em">${esc(cur.toUpperCase())||"·"}</div>`;
