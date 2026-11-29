@@ -148,6 +148,12 @@ body.tv .tiles{max-width:900px;grid-template-columns:repeat(10,1fr)}body.tv .til
 .hkeys{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;max-width:480px;margin:8px auto 0;width:100%}
 .hkeys button{height:min(12vw,52px);padding:0;font-size:1.3em;font-weight:900}
 .hkeys button.hit{background:var(--ok);color:#06281a;opacity:.85}.hkeys button.miss{background:var(--bad);color:#2e0710;opacity:.45}
+.cnums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:440px;margin:4px auto;width:100%}
+.cn{height:60px;padding:0;border:0;border-radius:12px;font-size:1.7em;font-weight:900;background:#fff;color:#1a1230;box-shadow:0 4px 0 #0006}
+.cn.res{background:#c7f9dd}.cn.sel{outline:4px solid var(--accent);outline-offset:2px}.cn:disabled{opacity:.12;box-shadow:none}
+body.tv .cnums{grid-template-columns:repeat(6,1fr);max-width:none}body.tv .cn:disabled{opacity:1;box-shadow:0 4px 0 #0006;height:min(14vh,110px);font-size:2.6em}
+.cops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:0 auto;width:100%}
+.cop{height:56px;padding:0;font-size:1.8em;font-weight:900}.cop.sel{background:var(--accent);color:#1a1230}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&display=swap"></head>
 <body><div id="app" class="wrap"><div class="logo"><div class="lt">PICAOS</div><div class="lr">⚡</div><div class="ll">Aquí se viene a ganar</div><div class="li">🔤 🎤 ➗ 🎨 🕵️ ❓</div></div><p class="center muted">Conectando…</p></div>
@@ -178,6 +184,7 @@ const GAMES={
  tabu:{n:"Tabú",k:"tabu",secs:50,rules:"Uno describe la palabra sin decir las 3 palabras prohibidas; los demás la adivinan en voz alta.|Los que adivinan ESCRIBEN la palabra en su móvil (vale en plural o sin tildes). Individual: ganan +1 el que acierta y el que describe.|Por equipos: escribe su equipo y el acierto da +1 al equipo. Con un móvil por equipo, el que describe pulsa Acertada. El equipo rival ve la palabra y pulsa 🚫 ¡Tabú! si se dice una prohibida.|Cuando alguien acierta, todos ven las palabras prohibidas y el anfitrión confirma el punto si no se ha dicho ninguna.|Pasar salta la palabra sin puntos."},
  cadena:{n:"Cadena de palabras",k:"chain",secs:17,rules:"Modo POR SÍLABAS: la PRIMERA sílaba de tu palabra tiene que ser la ÚLTIMA sílaba de la anterior (ca·SA → SA·po vale, SAL·to no). Si se te acaba el tiempo, el que dijo la última palabra válida gana +1.|Modo POR 3 LETRAS: tu palabra tiene que empezar por las 3 últimas letras de la anterior (camPAN → PANtalón). Cada palabra válida suma +1 al que la dice, hasta que alguien falla.|Solo valen palabras del diccionario (con plurales y verbos conjugados) y no se pueden repetir.|El anfitrión puede anular una palabra con ❌ no vale (en modo 3 letras, se le quita ese punto)."},
  letras:{n:"La palabra más larga",k:"long",secs:65,rules:"Salen 10 letras al azar (con 3, 4 o 5 vocales).|Toca las letras para formar la palabra MÁS LARGA posible; cada letra se usa una sola vez y no importan las tildes.|Puedes enviar varias veces: cuenta la última que envíes. Solo valen palabras del diccionario.|Al acabar el tiempo, la palabra más larga gana +1 (si hay empate, todos los empatados). También se muestra la más larga que se podía formar."},
+ cifras:{n:"Cifras",k:"num",secs:60,rules:"Sale un número objetivo (101–999) y 6 números (casi siempre del 1 al 10; a veces 25, 50, 75 o 100).|Toca un número, una operación (+ − × ÷) y otro número: se juntan en el resultado (en verde), que puedes volver a usar.|Cada número se usa una vez; las restas tienen que dar positivo y las divisiones, exactas. Se guarda solo tu resultado más cercano.|A los 60 s: quien llegue EXACTO gana +2. Si nadie llega exacto, el más cercano gana +1 (empates, todos). Al final se muestra una solución."},
  pictionary:{n:"Pictionary",k:"pic",secs:85,rules:"Uno dibuja la palabra en su móvil (colores, goma, fino o grueso, borrar) y los demás ven el dibujo en directo.|Los demás escriben qué es; la pista muestra cuántas letras tiene.|Acertar da +1 al que adivina y +1 al que dibuja.|Por equipos: adivina su equipo y en el último tercio del tiempo los rivales pueden robar el punto."},
  ahorcado:{n:"Ahorcado",k:"hang",secs:0,rules:"Todos tienen la MISMA palabra, pero cada uno juega por su cuenta en su móvil.|Toca letras para descubrirla. Tienes 6 fallos: cabeza, cuerpo, dos brazos y dos piernas.|No hay tiempo: gana +1 el primero que descubra la palabra entera. Si todos se quedan ahorcados, nadie puntúa."},
  canta:{n:"Canta la palabra",k:"turn",secs:35,rules:"Al que le toca ve la palabra 5 segundos (en español, inglés o los dos).|Pulsa ¡Empezar a cantar! y tiene que cantar una canción que la lleve antes de que acabe el tiempo.|El anfitrión decide si vale (+1) y puede comprobarla en Spotify, Musixmatch o Genius.|Si falla, ¡rebote!: cualquier otro jugador (o equipo rival) pulsa «La canto yo» y si la canta se lleva el punto. El turno sigue su orden normal."}
@@ -2045,7 +2052,7 @@ const AH=PAL.filter(w=>norm(w).length>=5&&!/\s/.test(w));
 const COLS=[["ROJO","#ff3b3b"],["AZUL","#3b82ff"],["VERDE","#22c55e"],["AMARILLO","#facc15"],["MORADO","#a855f7"],["NARANJA","#fb923c"],["ROSA","#f472b6"],["BLANCO","#ffffff"]];
 const cap=w=>String(w).charAt(0).toUpperCase()+String(w).slice(1);
 const sh=(a,rn)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let me=null,role="",code="",room={},refs=[],busy=false,booted=false,ansRef=null,ansRid="",ans={},myFb="",myAns="",hgS={rid:"",g:[],f:0,done:0},lwSel={rid:"",sel:[],sent:"",msg:""},lastH="",lastNode=null,lastScr="",seen=new Set(),shownSc={},lastBeep="",prevKey="",lastSpoke="",actx=null,picSteal=false,cv=null,cx=null,drRef=null,drRid="",drawing=null,pc={c:"#111111",w:5},qsShown="",tickT=null;
+let me=null,role="",code="",room={},refs=[],busy=false,booted=false,ansRef=null,ansRid="",ans={},myFb="",myAns="",cfS={rid:""},hgS={rid:"",g:[],f:0,done:0},lwSel={rid:"",sel:[],sent:"",msg:""},lastH="",lastNode=null,lastScr="",seen=new Set(),shownSc={},lastBeep="",prevKey="",lastSpoke="",actx=null,picSteal=false,cv=null,cx=null,drRef=null,drRid="",drawing=null,pc={c:"#111111",w:5},qsShown="",tickT=null;
 
 // ---------- Contenido ----------
 const BAD=/\b(cerveza|vino|whiskey|wine|tequila|champagne|champan|alcohol|coctel|casino|ruleta|loteria|apostar|diablo|demonio|infierno|devil|hell|veneno|sangre|blood|muerte|muerto|death|die|gun|bullet|guerra|war|carcel|ladron|traicion|brindis|bar|bandido|monster|vampiro|vampire|cana|copa|disco|discoteca|cuchillo|espada|sword|arrow|bomba)\b/;
@@ -2085,6 +2092,7 @@ function itemI(g,i){const rn=R(i*7919+g.length*104729);
   const nv=3+Math.floor(rn()*3),L=[];for(let k=0;k<nv;k++)L.push(pk(VW));while(L.length<10){const c=pk(CW);if(RARE.includes(c)&&L.includes(c))continue;L.push(c)}
   if(L.includes("q")&&!L.includes("u"))L[0]="u";sh(L,rn);return{q:L.join(""),L,a:""}}
  if(g==="ahorcado"){const w=AH[i%AH.length];return{q:w,a:w}}
+ if(g==="cifras"){const T=101+Math.floor(rn()*899),cnt={},used=new Set(),N=[];let guard=0;while(N.length<6&&guard++<500){if(rn()<.75){const n=1+Math.floor(rn()*10);if((cnt[n]||0)>=2)continue;cnt[n]=(cnt[n]||0)+1;N.push(n)}else{const n=[25,50,75,100][Math.floor(rn()*4)];if(used.has(n))continue;used.add(n);N.push(n)}}return{q:String(T),T,N,a:String(T)}}
  if(g==="sinon"){const e=SP[(i*41)%SP.length];const sn=e[0][0]==="S";return{h:`Escribe un <span style="background:${sn?"var(--ok)":"var(--bad)"};color:#111;padding:4px 14px;border-radius:99px;font-size:1.5em;font-weight:900">${sn?"SINÓNIMO":"ANTÓNIMO"}</span> de`,q:e[1].toUpperCase(),a:e[2].split(",").join("|")}}
  const lg=room.cfg?.lang||"es",l=lg==="mix"?(i%2?"en":"es"):lg,li=l==="es"?CES:CEN,w=li[(lg==="mix"?i>>1:i)%li.length];return{q:w,a:w,l}}
 
@@ -2162,6 +2170,7 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
    if(G().k==="pic"){if(t>=st.end)return run(()=>reveal(null));listenAns(st);const w=picWin(st);if(w)run(()=>scorePic(st,w));return}
    if(G().k==="tabu"||G().k==="qs"){if(st.end&&t>=st.end)return run(()=>reveal(null));if(G().k==="tabu"&&st.sub==="play"&&!ONE()){listenAns(st);const w=tabuWin(st);if(w)run(()=>upd({sub:"check",pg:w,man:null,rem:Math.max(0,st.end-now()),end:null,pz:false}))}return}
    if(G().k==="hang"){listenAns(st);const it=item(st.g,st.p,st.r),P=room.players||{},E=Object.entries(ans).filter(([u,v])=>v&&P[u]),ok=E.filter(([u,v])=>v.a&&okA(v.a,it)).sort((a,b)=>(a[1].t||0)-(b[1].t||0));if(ok.length)return run(()=>reveal({u:ok[0][0],t:P[ok[0][0]].t}));const on=ps().filter(p=>onl(p.u));if(on.length&&on.every(p=>(ans[p.u]||{}).x))run(()=>reveal(null));return}
+   if(G().k==="num"){listenAns(st);if(t>=st.end)run(()=>scoreNum(st));return}
    if(G().k==="long"){listenAns(st);if(t>=st.end)run(()=>scoreLong(st));return}
    if(G().k==="speed"){if(t>=st.end)return run(()=>reveal(null));listenAns(st);const w=winner(st);if(w)run(()=>reveal(w))}
    else if(st.sub==="think"&&t>=st.end)run(()=>upd({sub:"wait",end:null}));
@@ -2214,7 +2223,7 @@ async function beginGame(g){if(!GAMES[g])return nextGame();await db.ref(`rooms/$
 function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,win:null,resp:null};
  if(team()){o.resp={};for(let k=0;k<room.cfg.teams;k++){const m=members(k);if(m.length)o.resp[k]=m[(st.gi*3+r)%m.length].u}}
  const K=GAMES[g].k,TT=secs(g)*1000*(["trivial","banderas","calculo"].includes(g)?{f:1.5,m:1,d:.6}[DIF()]:1);o.imp=null;o.res=null;o.vr=null;o.vs=null;o.gu=null;
- if(K==="speed"||K==="all"||K==="long")Object.assign(o,{end:t+TT,tot:TT,sub:null});
+ if(K==="speed"||K==="all"||K==="long"||K==="num")Object.assign(o,{end:t+TT,tot:TT,sub:null});
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
  else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[norm(w0)],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
@@ -2388,6 +2397,15 @@ const A={
  hgTap(c){const st=room.st;if(st.ph!=="round"||hgS.rid!==RID(st)||hgS.done||hgS.g.includes(c))return;const w=item(st.g,st.p,st.r).q;hgS.g.push(c);
   if([...w].some(x=>hk(x)===c)){vib(30);if([...w].every(x=>/\s/.test(x)||hgS.g.includes(hk(x)))){hgS.done=1;flash("#3fdc8f");vib([60,40,120]);db.ref(`rooms/${code}/ans/${RID(st)}/${me.uid}`).set({a:w,t:SV.TIMESTAMP})}}
   else{hgS.f++;flash("#ff5d73");vib([40,40,40]);if(hgS.f>=6){hgS.done=2;db.ref(`rooms/${code}/ans/${RID(st)}/${me.uid}`).set({x:1,t:SV.TIMESTAMP})}}render()},
+ cfTap(k){const st=room.st;if(st.ph!=="round"||cfS.rid!==RID(st))return;k=+k;const it=item(st.g,st.p,st.r),t=cfS.tiles[k];if(!t||t.u)return;cfS.msg="";
+  const track=v=>{if(cfS.best==null||Math.abs(it.T-v)<Math.abs(it.T-cfS.best)){cfS.best=v;cfSend(st,it);if(v===it.T){flash("#3fdc8f");vib([60,40,120])}}};
+  if(cfS.sel===null||cfS.op===null){cfS.sel=k===cfS.sel?null:k;return render()}
+  if(k===cfS.sel){cfS.sel=null;cfS.op=null;return render()}
+  const a=cfS.tiles[cfS.sel].v,b=t.v,o=cfS.op,r=cfAp(a,b,o);if(r===null){cfS.msg=o==="−"?"La resta tiene que dar positivo":"La división tiene que ser exacta";flash("#ff5d73");return render()}
+  cfS.tiles[cfS.sel].u=1;t.u=1;cfS.tiles.push({v:r,u:0,r:1});cfS.hist.push({s:cfS.sel,k,line:`${a} ${o} ${b} = ${r}`});cfS.sel=null;cfS.op=null;track(r);vib(20);render()},
+ cfOp(o){if(cfS.sel===null){cfS.msg="Primero toca un número";return render()}cfS.op=o;cfS.msg="";render()},
+ cfUndo(){const h=cfS.hist.pop();if(!h)return;cfS.tiles.pop();cfS.tiles[h.s].u=0;cfS.tiles[h.k].u=0;cfS.sel=null;cfS.op=null;render()},
+ cfReset(){const st=room.st,it=item(st.g,st.p,st.r);cfS.tiles=it.N.map(v=>({v,u:0,r:0}));cfS.hist=[];cfS.sel=null;cfS.op=null;cfS.msg="";render()},
  lwTap(k){if(lwSel.rid!==RID(room.st))return;k=+k;if(lwSel.sel.includes(k))return;lwSel.sel.push(k);lwSel.msg="";render()},
  lwDel(){lwSel.sel.pop();lwSel.msg="";render()},
  lwClr(){lwSel.sel=[];lwSel.msg="";render()},
@@ -2534,6 +2552,7 @@ function roundV(st,tv){const g=GAMES[st.g],it=item(st.g,st.p,st.r),hd=`<div clas
  if(g.k==="imp")return impV(st,tv,it,hd);
  if(g.k==="chain")return chainV(st,tv,it,hd);
  if(g.k==="long")return longV(st,tv,it,hd);
+ if(g.k==="num")return numV(st,tv,it,hd);
  if(g.k==="hang")return hangV(st,tv,it,hd);
  if(g.k==="pic")return picV(st,tv,it,hd);
  if(g.k==="tabu")return tabuV(st,tv,it,hd);
@@ -2566,6 +2585,32 @@ function hangV(st,tv,it,hd){const rid=RID(st),w=it.q;if(hgS.rid!==rid)hgS={rid,g
  if(hgS.done===2)h+=`<p style="color:var(--bad)"><b>🪢 ¡Ahorcado!</b> Espera a que termine la ronda.</p>`;
  else if(hgS.done===1)h+=`<p style="color:var(--ok)"><b>✓ ¡La has descubierto!</b> Esperando…</p>`;
  else h+=`<div class="hkeys">${[..."abcdefghijklmnñopqrstuvwxyz"].map(c=>{const u=hgS.g.includes(c),ok=u&&ch.some(x=>hk(x)===c);return `<button data-a="hgTap" data-v="${c}" ${u?"disabled":""} class="${u?(ok?"hit":"miss"):""}">${c.toUpperCase()}</button>`}).join("")}</div>`;
+ return h+`</div>`}
+const cfAp=(a,b,o)=>o==="+"?a+b:o==="−"?(a>b?a-b:null):o==="×"?a*b:(b&&a%b===0?a/b:null);
+function cfSolve(T,start,budget=1500){let bd=1e9,bs=[],stop=false;const t0=Date.now();
+ const S=ns=>{if(bd===0||stop)return;if(Date.now()-t0>budget){stop=true;return}for(const x of ns){const d=Math.abs(T-x.v);if(d<bd){bd=d;bs=x.s}}
+  for(let i=0;i<ns.length;i++)for(let j=0;j<ns.length;j++){if(i===j)continue;const a=ns[i],b=ns[j];for(const o of ["+","−","×","÷"]){if((o==="+"||o==="×")&&i>j)continue;const r=cfAp(a.v,b.v,o);if(r===null||(r===a.v&&(o==="×"||o==="÷")))continue;const rest=ns.filter((_,k)=>k!==i&&k!==j);rest.push({v:r,s:[...a.s,...b.s,`${a.v} ${o} ${b.v} = ${r}`]});S(rest);if(bd===0||stop)return}}};
+ S(start.map(v=>({v,s:[]})));return{d:bd,s:bs}}
+async function scoreNum(st){const it=item(st.g,st.p,st.r),P=room.players||{},T=team(),E=Object.entries(ans).filter(([u,v])=>v&&P[u]&&typeof v.v==="number").map(([u,v])=>({u,v:v.v,d:Math.abs(it.T-v.v),s:v.s||""}));
+ const md=Math.min(1e9,...E.map(x=>x.d)),win=E.filter(x=>x.d===md),pts=md===0?2:1,up={};
+ win.forEach(x=>{up["sc/"+x.u]=SV.increment(pts)});if(T)new Set(win.map(x=>P[x.u].t).filter(t=>t>=0)).forEach(t=>up["sct/"+t]=SV.increment(pts));
+ if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);
+ const sol=cfSolve(it.T,it.N),sl=sol.s.length?sol.s.join(" → "):"usar un número tal cual";
+ const res=(win.length?(md===0?`🎯 ¡Exacto! +2 para <b>${win.map(x=>esc(P[x.u].n)).join(", ")}</b>`:`Nadie ha llegado exacto. Más cerca (a ${md}): <b>${win.map(x=>esc(P[x.u].n)).join(", ")}</b> +1`):"Nadie ha enviado un resultado")
+  +rowsH(E.sort((a,b)=>a.d-b.d).map(x=>({l:esc(P[x.u].n)+(T&&P[x.u].t>=0?" "+tdot(P[x.u].t):"")+` → <b>${x.v}</b>`,c:x.d===0?"🎯":"a "+x.d,s:esc(x.s),w:x.d===md})))
+  +`<p class="muted">💡 ${sol.d===0?"Una solución exacta":"Lo más cerca posible (a "+sol.d+")"}: ${esc(sl)}</p>`;
+ return upd({ph:"reveal",end:now()+12000,tot:12000,pz:false,win:null,sub:null,res})}
+function cfSend(st,it){const b=cfS.best;if(b==null)return;const step=cfS.hist.map(h=>h.line).join(" → ");db.ref(`rooms/${code}/ans/${RID(st)}/${me.uid}`).set({v:b,s:step||"número tal cual",t:SV.TIMESTAMP})}
+function numV(st,tv,it,hd){const rid=RID(st);
+ let h=`<div class="box center">${hd}<div class="muted">Llega a…</div><div class="stage"><div class="big" style="color:var(--accent);font-size:clamp(3rem,16vw,5rem)">${it.T}</div>${CLK}</div>`;
+ if(tv)return h+`<div class="cnums">${it.N.map(v=>`<button class="cn" disabled>${v}</button>`).join("")}</div></div>`+score(true);
+ if(cfS.rid!==rid){cfS={rid,tiles:it.N.map(v=>({v,u:0,r:0})),hist:[],sel:null,op:null,best:it.N.reduce((a,b)=>Math.abs(it.T-b)<Math.abs(it.T-a)?b:a),msg:""};cfSend(st,it)}
+ h+=`<div class="cnums">${cfS.tiles.map((t,k)=>`<button class="cn ${t.r?"res":""} ${k===cfS.sel?"sel":""}" ${t.u?"disabled":""} data-a="cfTap" data-v="${k}">${t.v}</button>`).join("")}</div>`;
+ h+=`<div class="cops">${["+","−","×","÷"].map(o=>`<button class="cop ${o===cfS.op?"sel":""}" data-a="cfOp" data-v="${o}">${o}</button>`).join("")}</div><div style="min-height:1.3em;color:var(--bad);font-weight:700">${cfS.msg||""}</div>`;
+ const d=cfS.best==null?null:Math.abs(it.T-cfS.best);
+ h+=`<div style="font-size:1.15em">${d===0?`<b style="color:var(--ok)">🎯 ¡EXACTO! ${cfS.best}</b>`:`Tu más cercano: <b>${cfS.best}</b> (a ${d})`}</div>`;
+ if(cfS.hist.length)h+=`<ul class="rows">${cfS.hist.map(x=>`<li><b>${x.line}</b></li>`).join("")}</ul>`;
+ h+=`<div class="row" style="justify-content:center"><button data-a="cfUndo">↩ Deshacer</button><button data-a="cfReset">🔄 Empezar de nuevo</button></div>`;
  return h+`</div>`}
 function longV(st,tv,it,hd){const rid=RID(st);if(lwSel.rid!==rid)lwSel={rid,sel:[],sent:"",msg:""};const L=it.L,cur=lwSel.sel.map(k=>L[k]).join("");
  let h=`<div class="box center">${hd}<p class="muted">Forma la palabra más larga</p><div class="tiles">${L.map((c,k)=>`<button class="tile ${lwSel.sel.includes(k)?"used":""}" ${tv?"disabled":""} data-a="lwTap" data-v="${k}">${esc(c.toUpperCase())}</button>`).join("")}</div><div class="stage">`;
@@ -2640,7 +2685,7 @@ function cantaV(st,tv,it,hd){const P=room.players,nm=st.sg?(P[st.sg]?.n||"?"):"E
  return h+`</div>`+(tv?score(true):"")}
 function revealV(st){if(st.g==="impostor"&&st.sub==="miss"){const C=role!=="tv"&&amCtrl();return `<div class="box center"><div class="muted">El impostor · Ronda ${st.r+1}/${NR()}</div><div class="big">🤫</div><div class="resb">${st.res||""}</div>${C?`<button class="pri" data-a="impAgain">🔁 Otra ronda con la misma palabra</button><button data-a="impRev">Revelar: ganan los impostores</button>`:`<p class="muted">El anfitrión decide si hay otra ronda…</p>`}</div>`+score(true)}const g=GAMES[st.g]||{},it=item(st.g,st.p,st.r),w=st.win;let r="Nadie ha acertado";
  if(w){const x=[];if(w.u)x.push(esc(w.n));if(team()&&w.t>=0)x.push("Equipo "+tname(w.t));r="¡Punto para "+x.join(" · ")+"!"}
- return `<div class="box center"><div class="muted">${g.n} · Ronda ${st.r+1}/${NR()}</div><div>${st.g==="letras"?"Letras":g.k==="chain"?"Palabra inicial":["turn","imp","tabu","qs","pic"].includes(g.k)?"Palabra":st.g==="colmena"?"Tema":"Respuesta"}</div><div class="big"${st.g==="colmena"?' style="font-size:clamp(1.3rem,6vw,2.4rem)"':""}>${esc(st.g==="letras"?it.q.toUpperCase().split("").join(" "):st.g==="colmena"?it.q:cap(String(it.a).split("|").slice(0,3).join(", ")))}</div>${st.g==="pictionary"?'<div id="cvslot" style="width:100%;max-width:380px;margin:auto"></div>':""}${st.res?`<div class="resb">${st.res}</div>`:`<h2>${r}</h2>`}<div class="stage">${CLK}</div></div>`+score(true)}
+ return `<div class="box center"><div class="muted">${g.n} · Ronda ${st.r+1}/${NR()}</div><div>${st.g==="cifras"?"Objetivo":st.g==="letras"?"Letras":g.k==="chain"?"Palabra inicial":["turn","imp","tabu","qs","pic"].includes(g.k)?"Palabra":st.g==="colmena"?"Tema":"Respuesta"}</div><div class="big"${st.g==="colmena"?' style="font-size:clamp(1.3rem,6vw,2.4rem)"':""}>${esc(st.g==="letras"?it.q.toUpperCase().split("").join(" "):st.g==="colmena"?it.q:cap(String(it.a).split("|").slice(0,3).join(", ")))}</div>${st.g==="pictionary"?'<div id="cvslot" style="width:100%;max-width:380px;margin:auto"></div>':""}${st.res?`<div class="resb">${st.res}</div>`:`<h2>${r}</h2>`}<div class="stage">${CLK}</div></div>`+score(true)}
 function gendV(st,tv){return `<div class="box center"><h2>Fin de ${GAMES[st.g]?.n||"juego"}</h2><p>🏅 Gana: <b>${esc((st.hist||{})[st.g]||"")}</b></p><div class="stage">${CLK}</div>${!tv&&amCtrl()?`<button class="pri" data-a="revancha">🔁 Revancha: repetir este juego</button>`:""}</div>`+score(false)}
 function podium(){const sc=room.sc||{},T=team();let l;
  if(T){const s=room.sct||{};l=[...Array(room.cfg.teams).keys()].map(t=>({n:"Equipo "+tname(t),c:TEAMS[t][1],p:fmt(s[t])}))}else l=ps().map(p=>({n:(p.e||"")+" "+p.n,c:"var(--accent)",p:sc[p.u]||0}));
