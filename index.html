@@ -150,7 +150,7 @@ body.tv .tiles{max-width:900px;grid-template-columns:repeat(10,1fr)}body.tv .til
 .hkeys button.hit{background:var(--ok);color:#06281a;opacity:.85}.hkeys button.miss{background:var(--bad);color:#2e0710;opacity:.45}
 .cnums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:440px;margin:4px auto;width:100%}
 .cn{height:60px;padding:0;border:0;border-radius:12px;font-size:1.7em;font-weight:900;background:#fff;color:#1a1230;box-shadow:0 4px 0 #0006}
-.cn{position:relative}.cn.res{background:linear-gradient(135deg,#3fdc8f,#16a34a);color:#04210f;border:3px solid #eafff2;box-shadow:0 0 16px #3fdc8f99,0 4px 0 #0006;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}.cn.res::before{content:"resultado";position:absolute;top:3px;left:0;right:0;font-size:.32em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.cn.res.sel{outline-color:#fff}.cn.sel{outline:4px solid var(--accent);outline-offset:2px}.cn:disabled{opacity:.12;box-shadow:none}
+.cn{position:relative}.cn.res{background:linear-gradient(135deg,#3fdc8f,#16a34a);color:#04210f;border:3px solid #eafff2;box-shadow:0 0 16px #3fdc8f99,0 4px 0 #0006;}.cn.nw{animation:cfIn .25s ease-out both}@keyframes cfIn{from{transform:scale(.92);opacity:.5}to{transform:none;opacity:1}}.cn.res::before{content:"resultado";position:absolute;top:3px;left:0;right:0;font-size:.32em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.cn.res.sel{outline-color:#fff}.cn.sel{outline:4px solid var(--accent);outline-offset:2px}.cn:disabled{opacity:.12;box-shadow:none}
 body.tv .cnums{grid-template-columns:repeat(6,1fr);max-width:none}body.tv .cn:disabled{opacity:1;box-shadow:0 4px 0 #0006;height:min(14vh,110px);font-size:2.6em}
 .cops{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:440px;margin:0 auto;width:100%}
 .cop{height:56px;padding:0;font-size:1.8em;font-weight:900}.cop.sel{background:var(--accent);color:#1a1230}
@@ -2399,12 +2399,12 @@ const A={
  hgTap(c){const st=room.st;if(st.ph!=="round"||hgS.rid!==RID(st)||hgS.done||hgS.g.includes(c))return;const w=item(st.g,st.p,st.r).q;hgS.g.push(c);
   if([...w].some(x=>hk(x)===c)){vib(30);if([...w].every(x=>/\s/.test(x)||hgS.g.includes(hk(x)))){hgS.done=1;flash("#3fdc8f");vib([60,40,120]);db.ref(`rooms/${code}/ans/${RID(st)}/${me.uid}`).set({a:w,t:SV.TIMESTAMP})}}
   else{hgS.f++;flash("#ff5d73");vib([40,40,40]);if(hgS.f>=6){hgS.done=2;db.ref(`rooms/${code}/ans/${RID(st)}/${me.uid}`).set({x:1,t:SV.TIMESTAMP})}}render()},
- cfTap(k){const st=room.st;if(st.ph!=="round"||cfS.rid!==RID(st))return;k=+k;const it=item(st.g,st.p,st.r),t=cfS.tiles[k];if(!t||t.u)return;cfS.msg="";
+ cfTap(k){const st=room.st;if(st.ph!=="round"||cfS.rid!==RID(st))return;k=+k;const it=item(st.g,st.p,st.r),t=cfS.tiles[k];if(!t||t.u)return;cfS.msg="";cfS.nk=null;
   const track=v=>{if(cfS.best==null||Math.abs(it.T-v)<Math.abs(it.T-cfS.best)){cfS.best=v;cfSend(st,it);if(v===it.T){flash("#3fdc8f");vib([60,40,120])}}};
   if(cfS.sel===null||cfS.op===null){cfS.sel=k===cfS.sel?null:k;return render()}
   if(k===cfS.sel){cfS.sel=null;cfS.op=null;return render()}
   const a=cfS.tiles[cfS.sel].v,b=t.v,o=cfS.op,r=cfAp(a,b,o);if(r===null){cfS.msg=o==="−"?"La resta tiene que dar positivo":"La división tiene que ser exacta";flash("#ff5d73");return render()}
-  cfS.tiles[cfS.sel].u=1;t.u=1;cfS.tiles.push({v:r,u:0,r:1});cfS.hist.push({s:cfS.sel,k,line:`${a} ${o} ${b} = ${r}`});cfS.sel=null;cfS.op=null;track(r);vib(20);render()},
+  cfS.tiles[cfS.sel].u=1;t.u=1;cfS.tiles.push({v:r,u:0,r:1});cfS.nk=cfS.tiles.length-1;cfS.hist.push({s:cfS.sel,k,line:`${a} ${o} ${b} = ${r}`});cfS.sel=null;cfS.op=null;track(r);vib(20);render()},
  cfOp(o){if(cfS.sel===null){cfS.msg="Primero toca un número";return render()}cfS.op=o;cfS.msg="";render()},
  cfUndo(){const h=cfS.hist.pop();if(!h)return;cfS.tiles.pop();cfS.tiles[h.s].u=0;cfS.tiles[h.k].u=0;cfS.sel=null;cfS.op=null;render()},
  cfReset(){const st=room.st,it=item(st.g,st.p,st.r);cfS.tiles=it.N.map(v=>({v,u:0,r:0}));cfS.hist=[];cfS.sel=null;cfS.op=null;cfS.msg="";render()},
@@ -2612,7 +2612,7 @@ function numV(st,tv,it,hd){const rid=RID(st);
  let h=`<div class="box center">${hd}<div class="muted">Llega a…</div><div class="stage"><div class="big" style="color:var(--accent);font-size:clamp(3rem,16vw,5rem)">${it.T}</div>${CLK}</div>`;
  if(tv)return h+`<div class="cnums">${it.N.map(v=>`<button class="cn" disabled>${v}</button>`).join("")}</div></div>`+score(true);
  if(cfS.rid!==rid){cfS={rid,tiles:it.N.map(v=>({v,u:0,r:0})),hist:[],sel:null,op:null,best:it.N.reduce((a,b)=>Math.abs(it.T-b)<Math.abs(it.T-a)?b:a),msg:""};cfSend(st,it)}
- h+=`<div class="cnums">${cfS.tiles.map((t,k)=>`<button class="cn ${t.r?"res":""} ${k===cfS.sel?"sel":""}" ${t.u?"disabled":""} data-a="cfTap" data-v="${k}">${t.v}</button>`).join("")}</div>`;
+ h+=`<div class="cnums">${cfS.tiles.map((t,k)=>`<button class="cn ${t.r?"res":""} ${k===cfS.sel?"sel":""} ${k===cfS.nk?"nw":""}" ${t.u?"disabled":""} data-a="cfTap" data-v="${k}">${t.v}</button>`).join("")}</div>`;
  h+=`<div class="cops">${["+","−","×","÷"].map(o=>`<button class="cop ${o===cfS.op?"sel":""}" data-a="cfOp" data-v="${o}">${o}</button>`).join("")}</div><div style="min-height:1.3em;color:var(--bad);font-weight:700">${cfS.msg||""}</div>`;
  const d=cfS.best==null?null:Math.abs(it.T-cfS.best);
  h+=`<div style="font-size:1.15em">${d===0?`<b style="color:var(--ok)">🎯 ¡EXACTO! ${cfS.best}</b>`:`Tu más cercano: <b>${cfS.best}</b> (a ${d})`}</div>`;
