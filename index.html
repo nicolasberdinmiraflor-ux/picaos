@@ -51,7 +51,9 @@ a{color:var(--accent)}
 .ll{color:#d9cff2;font-size:1.1em;font-weight:600}
 .li{font-size:1.8rem;margin-top:22px;letter-spacing:.3em}
 body.tv .lt{font-size:8rem}
-.lt{display:inline-block;animation:lt 2.4s ease-in-out infinite}
+.lt{display:inline-block;animation:lt 2.4s ease-in-out infinite;position:relative;color:#5a2d0c!important;text-shadow:1px 1px 0 #6b3510,2px 2px 0 #5a2d0c,3px 3px 0 #4a250a,4px 4px 0 #3d1e08,5px 5px 0 #301806,6px 6px 0 #241204,8px 10px 14px #000a!important}
+.lt::after{content:"PICAOS";position:absolute;left:0;top:0;background:linear-gradient(100deg,#ffcf3f,#ff5e7e,#b46bff,#3fd4ff,#5cff9d,#ffcf3f);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;animation:ltc 4s linear infinite}
+@keyframes ltc{to{background-position:300% 0}}
 .lr{display:inline-block;animation:lr 2.4s ease-in-out infinite}
 @keyframes lt{0%,100%{transform:scale(1);text-shadow:0 0 20px #ffcf3f55}45%{transform:scale(1.06) rotate(-2deg);text-shadow:0 0 45px #ffcf3fcc}50%{transform:scale(1.04) rotate(1deg)}}
 @keyframes lr{0%,38%,100%{transform:translateY(0) scale(1);opacity:.85;filter:drop-shadow(0 0 10px #ffcf3f88)}42%{transform:translateY(-6px) scale(1.35) rotate(-10deg);opacity:1;filter:drop-shadow(0 0 30px #fff) brightness(1.6)}46%{transform:scale(.9) rotate(8deg);opacity:.5}50%{transform:scale(1.25) rotate(-4deg);opacity:1;filter:drop-shadow(0 0 25px #ffcf3f)}60%{transform:scale(1)}}
