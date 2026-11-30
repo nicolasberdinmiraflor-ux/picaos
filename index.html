@@ -2405,7 +2405,7 @@ const A={
   if(k===cfS.sel){cfS.sel=null;cfS.op=null;return render()}
   const a=cfS.tiles[cfS.sel].v,b=t.v,o=cfS.op,r=cfAp(a,b,o);if(r===null){cfS.msg=o==="−"?"La resta tiene que dar positivo":"La división tiene que ser exacta";flash("#ff5d73");return render()}
   cfS.tiles[cfS.sel].u=1;t.u=1;cfS.tiles.push({v:r,u:0,r:1});cfS.nk=cfS.tiles.length-1;cfS.hist.push({s:cfS.sel,k,line:`${a} ${o} ${b} = ${r}`});cfS.sel=null;cfS.op=null;track(r);vib(20);render()},
- cfOp(o){if(cfS.sel===null){cfS.msg="Primero toca un número";return render()}cfS.op=o;cfS.msg="";render()},
+ cfOp(o){cfS.nk=null;if(cfS.sel===null){cfS.msg="Primero toca un número";return render()}cfS.op=o;cfS.msg="";render()},
  cfUndo(){const h=cfS.hist.pop();if(!h)return;cfS.tiles.pop();cfS.tiles[h.s].u=0;cfS.tiles[h.k].u=0;cfS.sel=null;cfS.op=null;render()},
  cfReset(){const st=room.st,it=item(st.g,st.p,st.r);cfS.tiles=it.N.map(v=>({v,u:0,r:0}));cfS.hist=[];cfS.sel=null;cfS.op=null;cfS.msg="";render()},
  lwTap(k){if(lwSel.rid!==RID(room.st))return;k=+k;if(lwSel.sel.includes(k))return;lwSel.sel.push(k);lwSel.msg="";render()},
