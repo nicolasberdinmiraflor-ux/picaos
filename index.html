@@ -2137,6 +2137,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
+const VER=20261207;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2170,7 +2171,7 @@ function tvStart(){document.body.classList.add("tv");const pin=String(1000+Math.
  rr.on("value",s=>{if(s.val()){rr.off();r.onDisconnect().cancel();r.remove();role="tv";enter(s.val())}})}
 function enter(c){code=c;if(role==="tv")document.body.classList.add("tv");else{role="p";localStorage.setItem("sala",c)}
  const r=db.ref("rooms/"+c);
- ["cfg","players","on","st","sc","sct","tv","host"].forEach(k=>{const ref=r.child(k);refs.push(ref);ref.on("value",s=>{room[k]=s.val();if(k==="host"&&!s.exists())return leave("La sala se ha cerrado.");render()})});
+ ["cfg","players","on","st","sc","sct","tv","host","v"].forEach(k=>{const ref=r.child(k);refs.push(ref);ref.on("value",s=>{room[k]=s.val();if(k==="host"&&!s.exists())return leave("La sala se ha cerrado.");if(k==="v"&&(s.val()||0)>VER){try{if(sessionStorage.getItem("rv")!==String(s.val())){sessionStorage.setItem("rv",String(s.val()));location.reload();return}}catch(e){}}render()})});
  const on=r.child("on/"+me.uid),con=db.ref(".info/connected");refs.push(con);con.on("value",s=>{if(s.val()){on.onDisconnect().remove();on.set(true)}});
  wake();if(!tickT)tickT=setInterval(tick,400)}
 function leave(t,re){const c=code;refs.forEach(r=>r.off());refs=[];if(ansRef)ansRef.off();ansRid="";localStorage.removeItem("sala");code="";room={};lastH="";msg(`<p>${esc(t)}</p>${re&&c?`<button class="pri" data-a="rejoin" data-v="${esc(c)}">Volver a entrar</button>`:""}<button ${re?"":`class="pri"`} data-a="home">Volver al inicio</button>`)}
@@ -2574,6 +2575,7 @@ function clocks(){const st=room.st;if(!st)return;const rem=st.pz?st.rem:(st.end?
  if(rem!=null&&!st.pz&&st.ph==="round"){const s=Math.ceil(rem/1000),bk=st.gi+"_"+st.r+"_"+s;if(s>=1&&s<=5&&bk!==lastBeep){lastBeep=bk;SFX.tick()}}
  document.querySelectorAll(".clk").forEach(el=>{if(rem==null){el.hidden=true;return}el.hidden=false;const s=Math.max(0,Math.ceil(rem/1000));el.querySelector("b").textContent=st.pz?"⏸":s;el.style.setProperty("--p",Math.max(0,Math.min(1,rem/(st.tot||1))));el.classList.toggle("low",s<=5&&!st.pz)})}
 function render(){if(!code||!room.st||!room.cfg||!room.players)return;
+ if(role!=="tv"&&me.uid===room.host){const up={};if((room.v||0)<VER)up.v=VER;for(const k in GAMES)if(room.cfg.games&&room.cfg.games[k]===undefined){up["cfg/games/"+k]=true;up["cfg/secs/"+k]=GAMES[k].secs;up["cfg/who/"+k]="all"}if(Object.keys(up).length)db.ref("rooms/"+code).update(up)}
  if(role!=="tv"&&me.uid===room.host)for(const u in room.players){const o=room.players[u].rc;if(o){const up={[`players/${u}/rc`]:null};if(room.players[o]){up["players/"+o]=null;up["on/"+o]=null;up["sc/"+o]=null}db.ref("rooms/"+code).update(up)}}
  if(role!=="tv"&&!room.players[me.uid])return leave("Ya no estás en la sala.",1);
  const a=$("#ans"),av=a?a.value:"",af=a&&document.activeElement===a,st=room.st,tv=role==="tv";
