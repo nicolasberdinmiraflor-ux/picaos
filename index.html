@@ -2059,7 +2059,7 @@ const isBad=it=>BAD.test(String((it.q||"")+" "+(it.a||"")+" "+(it.opts||[]).join
 const DIF=()=>room.cfg?.dif||"m";
 const EASY=new Set("ES FR DE IT PT GB IE US CA MX BR AR CL CO PE VE CU EC UY BO PY CR PA DO JP CN KR IN RU TR GR NL BE CH AT SE NO DK FI PL CZ HU RO UA MA EG ZA AU NZ SA AE TH VN PH ID NG KE SN DZ TN".split(" "));
 const PE=PAISES.filter(c=>EASY.has(c[0])),PH=PAISES.filter(c=>!EASY.has(c[0])),PM=[...PE,...PE,...PE,...PH];
-function item(g,p,r){const b=p*ROUNDS+r;if(g==="musica")return itemI(g,b+(room.st?.mk||0)*1009);if(!room.cfg?.fam)return itemI(g,b);for(let k=0;k<40;k++){const it=itemI(g,b+k*1009);if(!isBad(it))return it}return itemI(g,b)}
+function item(g,p,r){const S=room.st;if(S&&S.it&&S.itk===g+"|"+p+"|"+r+"|"+(S.mk||0))return S.it;const b=p*ROUNDS+r;if(g==="musica")return itemI(g,b+(room.st?.mk||0)*1009);if(!room.cfg?.fam)return itemI(g,b);for(let k=0;k<40;k++){const it=itemI(g,b+k*1009);if(!isBad(it))return it}return itemI(g,b)}
 function itemI(g,i){const rn=R(i*7919+g.length*104729);
  if(g==="huecos"){const w=PAL[i%PAL.length],L=[...w],o=sh([...L.keys()],rn),h=new Set(o.slice(0,Math.max(1,Math.round(L.length*.45))));return{q:L.map((c,j)=>h.has(j)?"_":c.toUpperCase()).join(" "),a:w}}
  if(g==="anagrama"){const w=PAL[(i+257)%PAL.length],U=w.toUpperCase(),L=[...U];for(let k=0;k<9;k++){sh(L,rn);if(L.join("")!==U)break}return{q:L.join(" "),a:w}}
@@ -2120,7 +2120,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=20261207;
+const VER=2612072125;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2225,8 +2225,9 @@ function gendData(st){const sn=st.snap||{},sc=room.sc||{},P=room.players||{};let
  else for(const u in P){const d=(sc[u]||0)-(sn[u]||0);if(d>bv){bv=d;best=(P[u].e||"")+" "+P[u].n}}return best?`${best} (${fmt(bv)})`:"Nadie"}
 function toGend(){const st=room.st;return upd({ph:"gend",end:now()+12000,tot:12000,pz:false,["hist/"+st.g]:gendData(st)})}
 async function beginGame(g){if(!GAMES[g])return nextGame();await db.ref(`rooms/${code}/ans`).remove();
- return upd({nr:TURNK.includes(GAMES[g].k)?turnUnits()*(room.cfg.vueltas||1):null,snap:room.sc||{},snapt:room.sct||{},ph:"intro",g,p:partida(g),gi:(room.st.gi||0)+1,r:0,end:now()+30000,tot:30000,pz:false,win:null,sub:null,["done/"+g]:true})}
-function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,win:null,resp:null};
+ return upd({nr:TURNK.includes(GAMES[g].k)?turnUnits()*(room.cfg.vueltas||1):null,snap:room.sc||{},snapt:room.sct||{},ph:"intro",g,p:partida(g),gi:(room.st.gi||0)+1,r:0,it:null,itk:null,end:now()+30000,tot:30000,pz:false,win:null,sub:null,["done/"+g]:true})}
+function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,win:null,resp:null,it:null,itk:null};
+ if(GAMES[g].k!=="mus"){o.mk=null;const S=room.st;room.st={...S,it:null};try{o.it=JSON.parse(JSON.stringify(item(g,st.p,r)));o.itk=g+"|"+st.p+"|"+r+"|0"}catch(e){}room.st=S}
  if(team()){o.resp={};for(let k=0;k<room.cfg.teams;k++){const m=members(k);if(m.length)o.resp[k]=m[(st.gi*3+r)%m.length].u}}
  const K=GAMES[g].k,TT=secs(g)*1000*(["trivial","banderas","calculo"].includes(g)?{f:1.5,m:1,d:.6}[DIF()]:1);o.imp=null;o.res=null;o.vr=null;o.vs=null;o.gu=null;o.cg=null;o.im2=null;
  if(K==="speed"||K==="all"||K==="long"||K==="num"||K==="stop")Object.assign(o,{end:t+TT,tot:TT,sub:null});
@@ -2802,7 +2803,7 @@ let musBusy=false,musMine={},musAu=null,musBlk=false;
 function dzJ(path){return new Promise((ok,ko)=>{const cb="dz"+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement("script"),tm=setTimeout(()=>{cl();ko("t")},9000);function cl(){clearTimeout(tm);try{delete window[cb]}catch(x){window[cb]=undefined}sc.remove()}window[cb]=d=>{cl();ok(d)};sc.onerror=()=>{cl();ko("e")};sc.src="https://api.deezer.com/"+path+"&output=jsonp&callback="+cb;document.head.appendChild(sc)})}
 async function musFind(it){for(const q of [`artist:"${it.a}" track:"${it.q.replace(/[()".]/g," ")}"`,`${it.a} ${it.q}`]){try{const d=await dzJ("search?limit=8&q="+encodeURIComponent(q)),x=(d.data||[]).find(x=>x.preview);if(x)return{mp:x.preview,cov:x.album?.cover_medium||""}}catch(e){}}return null}
 async function musLoad(st){const TT=secs("musica")*1000;for(let k=st.mk||0;k<4;k++){const it=itemI("musica",(st.p*ROUNDS+st.r)+k*1009),f=await musFind(it);if(room.st?.sub!=="load"||RID(room.st)!==RID(st))return;
-  if(f)return upd({sub:null,mp:f.mp,cov:f.cov,mk:k,end:now()+TT+31500,tot:TT+31500})}
+  if(f)return upd({it:JSON.parse(JSON.stringify(it)),itk:"musica|"+st.p+"|"+st.r+"|"+k,sub:null,mp:f.mp,cov:f.cov,mk:k,end:now()+TT+31500,tot:TT+31500})}
  return upd({ph:"reveal",end:now()+8000,tot:8000,sub:null,res:"⚠️ No se ha podido cargar la canción (¿hay internet?). Pasamos a la siguiente."})}
 const musClean=x=>String(x).replace(/\(.*?\)|\[.*?\]/g," ").replace(/\b(feat|ft)\..*$/i,"").replace(/^the\s+/i,"").replace(/[!¡?¿.,'’&]/g," ");
 function lev(a,b){const d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
