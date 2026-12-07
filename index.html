@@ -2492,7 +2492,7 @@ app.addEventListener("contextmenu",e=>{if(e.target.closest("#peek"))e.preventDef
 app.addEventListener("pointerdown",e=>{const b=e.target.closest("form[data-f] button");if(b&&$("#ans")&&document.activeElement===$("#ans"))e.preventDefault()});
 app.addEventListener("submit",e=>{e.preventDefault();const f=e.target.dataset.f;if(f&&A[f])A[f]();const i=$("#ans");if(i&&e.target.contains(i)&&!kbOwn())i.focus()});
 app.addEventListener("change",e=>{const el=e.target.closest("[data-c]");if(!el)return;const k=el.dataset.c,g=el.dataset.v;
- if(k==="game")setCfg("games/"+g,el.checked||null);
+ if(k==="game")setCfg("games/"+g,!!el.checked);
  else if(k==="secs")setCfg("secs/"+g,Math.max(5,Math.min(300,Math.round(+el.value)||GAMES[g].secs)));
  else if(k==="who")setCfg("who/"+g,el.value);
  else if(k==="lang")setCfg("lang",el.value)});
