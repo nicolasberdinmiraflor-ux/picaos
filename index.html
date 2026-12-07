@@ -2367,6 +2367,7 @@ const A={
   if(m.f&&!musAv(m,m.f))m.f=null;render();const f=$("#fb");if(f)f.textContent=msg},
  musF(v){const st=room.st,m=musMine[RID(st)]||(musMine[RID(st)]={});if(musAv(m,v)){m.f=v;render();const i=$("#ans");if(i&&!kbOwn())i.focus()}},
  musTap(){musBlk=false;musSync(true);render()},
+ tvZ(v){const z=Math.round((tvUZ()+(+v)*.1)*10)/10;try{localStorage.setItem("tvz",String(Math.max(.5,Math.min(1.3,z))))}catch(e){}tvFit(1)},
  ctrlT(){ctrlO=!ctrlO;render()},
  rejoin(c){joinScreen(c)},
  goJoin(){const c=$("#jc").value.trim().toUpperCase();if(c.length===4)joinScreen(c)},
@@ -2570,7 +2571,7 @@ function fx(){const st=room.st;if(!st)return;
   if(!okR){app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake")}}
  if(st.ph==="reveal"&&st.sub!=="miss")(st.win||/✓|🎉|Acertada|adivinado|Aciertan/.test(st.res||"")?SFX.ok:SFX.up)();else if(st.ph==="end")SFX.end();
  if(st.ph==="round"&&st.g==="trivial"&&sndOn()&&(role==="tv"||(!room.tv&&isHost()))&&"speechSynthesis"in window){const it=item(st.g,st.p,st.r);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.q+" "+it.opts.join(", "));u.lang="es-ES";speechSynthesis.speak(u)}catch(x){}}}
-function clocks(){const st=room.st;if(!st)return;const rem=st.pz?st.rem:(st.end?st.end-now():null);
+function clocks(){const st=room.st;if(!st)return;tvFit();const rem=st.pz?st.rem:(st.end?st.end-now():null);
  if(st.ph==="intro"&&rem!=null&&!st.pz){const s=Math.ceil(rem/1000);if(s<=3&&tuneG)stopTune();const o=document.getElementById("ovl"),cur=o&&o.textContent;if(s>=1&&s<=3){if(cur!==String(s)){ovl(String(s));SFX.tick()}}else if(cur&&cur!=="¡YA!")ovl("")}else if(st.ph!=="round"){const o=document.getElementById("ovl");if(o&&o.textContent&&o.textContent!=="¡YA!")ovl("")}
  if(rem!=null&&!st.pz&&st.ph==="round"){const s=Math.ceil(rem/1000),bk=st.gi+"_"+st.r+"_"+s;if(s>=1&&s<=5&&bk!==lastBeep){lastBeep=bk;SFX.tick()}}
  document.querySelectorAll(".clk").forEach(el=>{if(rem==null){el.hidden=true;return}el.hidden=false;const s=Math.max(0,Math.ceil(rem/1000));el.querySelector("b").textContent=st.pz?"⏸":s;el.style.setProperty("--p",Math.max(0,Math.min(1,rem/(st.tot||1))));el.classList.toggle("low",s<=5&&!st.pz)})}
@@ -2593,8 +2594,8 @@ function render(){if(!code||!room.st||!room.cfg||!room.players)return;
  fx();picSync();kbSync();musSync();const sl=$("#cvslot");if(sl)sl.appendChild(getCv());
  const b=$("#ans");if(b&&!newScr){b.value=av;if(af&&!kbOwn())b.focus()}else if(b&&!kbOwn()&&role!=="tv"){try{b.focus({preventScroll:true})}catch(x){}}
  if($("#qr"))qr(BASE+"?sala="+code,tv?320:200);
- clocks()}
-function topBar(){const p=(room.players||{})[me.uid];return `<div class="row" style="justify-content:space-between"><b>Sala ${code}</b><span class="row">${p?(p.e||"")+" "+esc(p.n):"Pantalla"} ${kbTouch()?`<button data-a="kbT" aria-label="Cambiar teclado" style="padding:4px 8px">${kbOwn()?"⌨️":"🔤"}</button>`:""}<button data-a="tema" aria-label="Cambiar estilo" style="padding:4px 8px">🎨</button><button data-a="snd" aria-label="Sonido" style="padding:4px 8px">${sndOn()?"🔊":"🔇"}</button> ${p&&team()&&p.t>=0?tdot(p.t)+tname(p.t):""}</span></div>`}
+ clocks();tvFit(1)}
+function topBar(){const p=(room.players||{})[me.uid];return `<div class="row" style="justify-content:space-between"><b>Sala ${code}</b><span class="row">${p?(p.e||"")+" "+esc(p.n):"Pantalla"} ${kbTouch()?`<button data-a="kbT" aria-label="Cambiar teclado" style="padding:4px 8px">${kbOwn()?"⌨️":"🔤"}</button>`:""}${role==="tv"?`<button data-a="tvZ" data-v="-1" aria-label="Más pequeño" style="padding:4px 8px">🔍−</button><button data-a="tvZ" data-v="1" aria-label="Más grande" style="padding:4px 8px">🔍+</button>`:""}<button data-a="tema" aria-label="Cambiar estilo" style="padding:4px 8px">🎨</button><button data-a="snd" aria-label="Sonido" style="padding:4px 8px">${sndOn()?"🔊":"🔇"}</button> ${p&&team()&&p.t>=0?tdot(p.t)+tname(p.t):""}</span></div>`}
 function plist(kick){const T=team();return `<ul class="list">${ps().map(p=>`<li class="${seen.has(p.u)?"":"pop"}">${T?tdot(p.t):""}<span class="n">${p.e||""} ${esc(p.n)}${p.u===room.host?" ⭐":""}${ONE()&&p.m?`<br><small class="muted">${esc(p.m)}</small>`:""}${onl(p.u)?"":' <span class="muted">(desconectado)</span>'}</span>${kick&&p.u!==me.uid?`<button data-a="kick" data-v="${p.u}" aria-label="Expulsar">✕</button>`:""}</li>`).join("")}</ul>`}
 function lobbyV(st,tv){const c=room.cfg,H=isHost()&&!tv,T=team();
  let h=`<div class="box center"><h2>Únete escaneando el código</h2><div id="qr"></div><div class="big">${code}</div><div class="muted">${esc(BASE)}?sala=${code}</div></div>`;
@@ -2807,7 +2808,12 @@ function score(c){const sc=room.sc||{},T=team(),l=ps().sort((a,b)=>(sc[b.u]||0)-
   if(!c&&l.length&&(sc[l[0].u]||0)>0)h+=`<div class="muted">⭐ MVP: ${l[0].e||""} ${esc(l[0].n)} (${sc[l[0].u]})</div>`}
  else h+=`<ul class="list">${(c&&role!=="tv"?l.slice(0,5):l).map((p,i)=>`<li data-k="p${p.u}"><span class="n">${i+1}. ${p.e||""} ${esc(p.n)}</span><span class="p" data-c="p${p.u}" data-v="${sc[p.u]||0}">${sc[p.u]||0}</span></li>`).join("")}</ul>`;
  return h+`</div>`}
-let ctrlO=false;
+let ctrlO=false,tvH=0;
+const tvUZ=()=>{let z=1;try{z=+localStorage.getItem("tvz")||1}catch(e){}return Math.max(.5,Math.min(1.3,z))};
+function tvFit(force){if(role!=="tv"){if(app.style.transform){app.style.transform="";app.style.width=""}return}const nh=app.scrollHeight;if(!force&&Math.abs(nh-tvH)<4)return;
+ app.style.transform="";app.style.width="";const h=app.scrollHeight,fit=Math.min(1,innerHeight/Math.max(1,h)),z=fit*tvUZ();
+ if(Math.abs(z-1)>.01){app.style.transformOrigin="top left";app.style.transform=`scale(${z})`;app.style.width=(100/z)+"vw";document.body.style.overflow="hidden"}else document.body.style.overflow="";tvH=app.scrollHeight}
+addEventListener("resize",()=>tvFit(1));
 const musAv=(m,f)=>f==="yr"?!m.yt:!m[f],musFld=m=>m.f&&musAv(m,m.f)?m.f:["ti","ar","yr"].find(f=>musAv(m,f));
 let musBusy=false,musMine={},musAu=null,musBlk=false;
 function dzJ(path){return new Promise((ok,ko)=>{const cb="dz"+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement("script"),tm=setTimeout(()=>{cl();ko("t")},9000);function cl(){clearTimeout(tm);try{delete window[cb]}catch(x){window[cb]=undefined}sc.remove()}window[cb]=d=>{cl();ok(d)};sc.onerror=()=>{cl();ko("e")};sc.src="https://api.deezer.com/"+path+"&output=jsonp&callback="+cb;document.head.appendChild(sc)})}
