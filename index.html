@@ -2573,7 +2573,7 @@ function render(){if(!code||!room.st||!room.cfg||!room.players)return;
  else document.querySelectorAll("[data-c]").forEach(e=>shownSc[e.dataset.c]=+e.dataset.v);
  ps().forEach(p=>seen.add(p.u));
  fx();picSync();kbSync();const sl=$("#cvslot");if(sl)sl.appendChild(getCv());
- const b=$("#ans");if(b&&!newScr){b.value=av;if(af&&!kbOwn())b.focus()}
+ const b=$("#ans");if(b&&!newScr){b.value=av;if(af&&!kbOwn())b.focus()}else if(b&&!kbOwn()&&role!=="tv"){try{b.focus({preventScroll:true})}catch(x){}}
  if($("#qr"))qr(BASE+"?sala="+code,tv?320:200);
  clocks()}
 function topBar(){const p=(room.players||{})[me.uid];return `<div class="row" style="justify-content:space-between"><b>Sala ${code}</b><span class="row">${p?(p.e||"")+" "+esc(p.n):"Pantalla"} ${kbTouch()?`<button data-a="kbT" aria-label="Cambiar teclado" style="padding:4px 8px">${kbOwn()?"⌨️":"🔤"}</button>`:""}<button data-a="tema" aria-label="Cambiar estilo" style="padding:4px 8px">🎨</button><button data-a="snd" aria-label="Sonido" style="padding:4px 8px">${sndOn()?"🔊":"🔇"}</button> ${p&&team()&&p.t>=0?tdot(p.t)+tname(p.t):""}</span></div>`}
@@ -2784,6 +2784,7 @@ function score(c){const sc=room.sc||{},T=team(),l=ps().sort((a,b)=>(sc[b.u]||0)-
  else h+=`<ul class="list">${(c&&role!=="tv"?l.slice(0,5):l).map((p,i)=>`<li data-k="p${p.u}"><span class="n">${i+1}. ${p.e||""} ${esc(p.n)}</span><span class="p" data-c="p${p.u}" data-v="${sc[p.u]||0}">${sc[p.u]||0}</span></li>`).join("")}</ul>`;
  return h+`</div>`}
 let ctrlO=false;
+document.addEventListener("keydown",e=>{const i=$("#ans");if(!i||document.activeElement===i||e.ctrlKey||e.metaKey||e.altKey)return;const t=document.activeElement;if(t&&/^(INPUT|TEXTAREA)$/.test(t.tagName))return;if(e.key.length===1||e.key==="Backspace"||e.key==="Enter"){if(kbOwn()&&kbEl){e.preventDefault();kbKey(e.key==="Backspace"?"⌫":e.key==="Enter"?"⏎":e.key===" "?"␣":e.key.toLowerCase())}else i.focus()}});
 function ctrlBar(st){const b=(a,l,c="")=>`<button class="${c}" data-a="${a}">${l}</button>`;
  const tm=st.end||st.pz||st.sub==="judge";
  return `<div class="ctrl">${tm?b("pause",st.pz?"▶ Reanudar":"⏸ Pausa"):""}${b("ctrlT",ctrlO?"✕ Cerrar":"🎛 Más")}${ctrlO?(tm?b("restart","↺ Reiniciar tiempo"):"")+(st.ph==="round"?b("skipR","⏭ Saltar ronda"):"")+(["intro","round","reveal"].includes(st.ph)?b("skipG","⏩ Terminar juego"):"")+b("endS","■ Fin","bad"):""}</div>`}
