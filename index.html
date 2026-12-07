@@ -2492,7 +2492,7 @@ function ovl(t){let o=document.getElementById("ovl");if(!o){o=document.createEle
 const RM=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(x){}};
 let kbEl=null;
-const kbTouch=()=>matchMedia("(pointer:coarse)").matches;
+const kbTouch=()=>matchMedia("(pointer:coarse)").matches||matchMedia("(any-pointer:coarse)").matches||(navigator.maxTouchPoints||0)>0||"ontouchstart"in window;
 function kbOwn(){let v=null;try{v=localStorage.getItem("kb")}catch(x){}return v?v==="own":kbTouch()}
 function kbKey(k){const i=$("#ans");if(!i)return;let v=i.value;
  if(k==="⌫")v=v.slice(0,-1);else if(k==="✕")v="";else if(k==="␣")v+=" ";
