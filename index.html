@@ -2575,12 +2575,13 @@ function clocks(){const st=room.st;if(!st)return;const rem=st.pz?st.rem:(st.end?
  if(rem!=null&&!st.pz&&st.ph==="round"){const s=Math.ceil(rem/1000),bk=st.gi+"_"+st.r+"_"+s;if(s>=1&&s<=5&&bk!==lastBeep){lastBeep=bk;SFX.tick()}}
  document.querySelectorAll(".clk").forEach(el=>{if(rem==null){el.hidden=true;return}el.hidden=false;const s=Math.max(0,Math.ceil(rem/1000));el.querySelector("b").textContent=st.pz?"⏸":s;el.style.setProperty("--p",Math.max(0,Math.min(1,rem/(st.tot||1))));el.classList.toggle("low",s<=5&&!st.pz)})}
 function render(){if(!code||!room.st||!room.cfg||!room.players)return;
+ if(role==="tv"&&room.st.tvv!==VER&&room.st.ph)upd({tvv:VER});
  if(role!=="tv"&&me.uid===room.host){const up={};if((room.v||0)<VER)up.v=VER;for(const k in GAMES)if(room.cfg.games&&room.cfg.games[k]===undefined){up["cfg/games/"+k]=true;up["cfg/secs/"+k]=GAMES[k].secs;up["cfg/who/"+k]="all"}if(Object.keys(up).length)db.ref("rooms/"+code).update(up)}
  if(role!=="tv"&&me.uid===room.host)for(const u in room.players){const o=room.players[u].rc;if(o){const up={[`players/${u}/rc`]:null};if(room.players[o]){up["players/"+o]=null;up["on/"+o]=null;up["sc/"+o]=null}db.ref("rooms/"+code).update(up)}}
  if(role!=="tv"&&!room.players[me.uid])return leave("Ya no estás en la sala.",1);
  const a=$("#ans"),av=a?a.value:"",af=a&&document.activeElement===a,st=room.st,tv=role==="tv";
  const V={spin:spinV,lobby:lobbyV,pick:pickV,intro:introV,round:roundV,reveal:revealV,gend:gendV,end:endV}[st.ph];
- let h=topBar()+(!tv&&amCtrl()&&["pick","intro","round","reveal","gend"].includes(st.ph)?ctrlBar(st):"")+(V?V(st,tv):`<div class="box center">Preparando…</div>`);
+ let h=topBar()+(role!=="tv"&&me.uid===room.host&&room.tv&&onl(room.tv)&&room.st.tvv!==VER?`<div class="box center" style="border:2px solid var(--bad)">⚠️ <b>La tele tiene una versión antigua del juego</b> y puede saltarse juegos nuevos. Recarga la página en la tele; si sigue igual, ábrela con esta dirección:<br><b style="user-select:all;word-break:break-all">${esc(BASE.replace(/^https?:\/\//,""))}?tv&v=${VER}</b></div>`:"")+(!tv&&amCtrl()&&["pick","intro","round","reveal","gend"].includes(st.ph)?ctrlBar(st):"")+(V?V(st,tv):`<div class="box center">Preparando…</div>`);
  if(h===lastH&&app.firstElementChild===lastNode){clocks();return}
  const scr=st.ph+"|"+st.gi+"|"+st.r+"|"+(st.sub||"")+"|"+(st.vr||""),pos=new Map();if(!RM())document.querySelectorAll("[data-k]").forEach(e=>pos.set(e.dataset.k,e.getBoundingClientRect().top));
  applyTema();app.innerHTML=h;lastH=h;lastNode=app.firstElementChild;
