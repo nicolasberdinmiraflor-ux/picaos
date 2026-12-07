@@ -2121,7 +2121,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612072257;
+const VER=2612072305;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2379,6 +2379,7 @@ const A={
   catch(e){$("#er").textContent="No se pudo crear la sala. ¿Has entrado con la cuenta autorizada en las reglas? ("+e.message+")"}},
  linkTv(){const p=$("#pin").value.trim();if(p)linkTv(code,p)},
  cfg(v,b){setCfg(b.dataset.k,/^\d+$/.test(v)?+v:v)},
+ rnd10(){const k=sh(Object.keys(GAMES),Math.random),g={};k.forEach((x,i)=>g[x]=i<10);setCfg("games",g);setCfg("order","rand");toast("🎲 10 juegos elegidos al azar")},
  allG(){const g={};for(const k in GAMES)g[k]=true;setCfg("games",g)},
  team(t){const o={t:+t};if(ONE())o.n="Equipo "+tname(+t);db.ref(`rooms/${code}/players/${me.uid}`).update(o)},
  mem(){const v=($("#mem")?.value||"").split(",").map(x=>x.trim()).filter(Boolean).slice(0,10).join(", ");db.ref(`rooms/${code}/players/${me.uid}/m`).set(v||null)},
@@ -2598,7 +2599,7 @@ function cfgV(c){const seg=(k,o)=>`<div class="row">${o.map(([v,l])=>`<button da
  let h=`<div class="box"><h2>Configuración</h2><label>Modo</label>${seg("mode",[["ind","Individual"],["eq","Por equipos"]])}`;
  if(T)h+=`<label>Número de equipos</label>${seg("teams",[[2,"2"],[3,"3"],[4,"4"]])}<label>📱 Un móvil por equipo</label>${seg("one1",[[0,"No"],[1,"Sí"]])}${c.one1?`<div class="muted" style="font-size:.9em">Cada equipo entra con un móvil, elige su color y escribe quiénes son. El Impostor se juega pasándose tu móvil.</div>`:`<label>Formación</label>${seg("form",[["elegir","Cada uno elige"],["azar","Al azar"]])}<button data-a="rand">Repartir equipos al azar ahora</button>`}`;
  h+=`<label>Rondas por juego</label>${seg("rondas",[[3,"3"],[5,"5"],[10,"10"]])}<label>Juegos por turnos (Tabú, Pictionary, Canta): vueltas</label><div class="muted" style="font-size:.9em">1 vuelta = un turno para cada ${c.mode==="eq"?"equipo":"jugador"}</div>${seg("vueltas",[[1,"1 (mínimo)"],[2,"2"],[3,"3"]])}<label>Orden de los juegos</label>${seg("order",[["rand","Aleatorio"],["pick",T?"Lo eligen los equipos por turnos":"Lo eligen los jugadores por turnos"]])}`;
- h+=`<div class="row" style="justify-content:space-between"><label>Juegos y segundos${T?" · quién contesta":""}</label><button data-a="allG">Todos</button></div><ul class="list">`;
+ h+=`<div class="row" style="justify-content:space-between"><label>Juegos y segundos${T?" · quién contesta":""}</label><span class="row"><button data-a="rnd10">🎲 10 al azar</button><button data-a="allG">Todos</button></span></div><ul class="list">`;
  for(const g in GAMES)h+=`<li><input type="checkbox" data-c="game" data-v="${g}" ${gs[g]?"checked":""} aria-label="${GAMES[g].n}"><span class="n">${GAMES[g].n}</span><input type="number" data-c="secs" data-v="${g}" value="${secs(g)}" min="5" max="300" step="5" aria-label="Segundos">${T?`<select data-c="who" data-v="${g}"><option value="all" ${who(g)==="all"?"selected":""}>Todo el equipo</option><option value="one" ${who(g)==="one"?"selected":""}>Solo uno</option></select>`:""}</li>`;
  const L=c.lang||"es";
  h+=`</ul><label>Idioma en Canta la palabra</label><select data-c="lang"><option value="mix" ${L==="mix"?"selected":""}>Los dos</option><option value="es" ${L==="es"?"selected":""}>Español</option><option value="en" ${L==="en"?"selected":""}>Inglés</option></select>`;
