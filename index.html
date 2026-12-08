@@ -2133,7 +2133,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612082048;
+const VER=2612082052;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2576,7 +2576,10 @@ const TUNES=[
  [150,"71:1 73:1 74:1 76:1 78:1 74:1 78:2 77:1 73:1 77:2 76:1 72:1 76:2 71:1 73:1 74:1 76:1 78:1 74:1 78:1 83:1 81:1 78:1 74:1 78:1 81:4"],
  [155,"71:1 69:1 68:1 69:1 72:2 0:2 74:1 72:1 71:1 72:1 76:2 0:2 77:1 76:1 75:1 76:1 83:1 81:1 80:1 81:1 83:1 81:1 80:1 81:1 84:4"],
  [175,"76:1 75:1 74:1 73:1 74:1 73:1 72:1 71:1 72:1 71:1 70:1 69:1 68:1 67:1 66:1 65:1 64:1 65:1 64:1 63:1 64:1 65:1 66:1 67:1 68:1 69:1 70:1 71:1 72:1 73:1 74:1 75:1"],
- [160,"67:1 67:1 67:2 67:1 67:1 67:2 67:1 67:1 72:2 74:2 76:4 67:1 67:1 67:2 67:1 67:1 67:2 67:1 67:1 76:2 74:2 72:4"]];
+ [170,"67:1 67:1 67:1 72:2 76:3 67:1 67:1 67:1 72:2 76:3 0:2 72:1 72:1 71:1 71:1 69:1 69:1 67:6"],
+ [190,"76:2 76:2 76:4 76:2 76:2 76:4 76:2 79:2 72:3 74:1 76:8 77:2 77:2 77:3 77:1 77:2 76:2 76:2 76:1 76:1 76:2 74:2 74:2 76:2 74:4 79:4"],
+ [100,"81:1 79:1 81:6 79:1 77:1 76:1 74:1 73:2 74:6 0:2 69:1 67:1 69:6 67:1 65:1 64:1 62:1 61:2 62:6 0:2"],
+ [170,"72:1 74:1 76:2 79:2 79:3 81:1 79:2 76:2 72:3 74:1 76:2 76:2 74:2 72:2 74:6 0:2"]];
 function startTune(seed,vol=1){stopTune();if(!sndOn())return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const rn=R(seed??Math.floor(Math.random()*1e9)),NF=n=>440*Math.pow(2,(n-69)/12),SC=[0,2,4,7,9,12,14,16],key=Math.floor(rn()*7)-3,bpm=96+Math.floor(rn()*44),st8=60/bpm/2,ty=["triangle","sine","square","triangle"][Math.floor(rn()*4)],PR=[[0,7,9,5],[0,5,7,0],[9,5,0,7],[0,9,5,7]][Math.floor(rn()*4)],mel=[];
   {const T=TUNES[Math.floor(rn()*TUNES.length)],e8=60/T[0]/2,N=T[1].split(" ").map(x=>x.split(":").map(Number)),tot=N.reduce((a,x)=>a+x[1],0);
    const g=actx.createGain();g.gain.value=(ty==="square"?.035:.07)*vol;g.connect(actx.destination);tuneG=g;
