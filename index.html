@@ -42,6 +42,9 @@ body.tv .clk{width:min(170px,20vh);height:min(170px,20vh)}body.tv .clk b{width:8
 .list .n{flex:1;overflow-wrap:anywhere;min-width:100px}.list .p{font-weight:900;color:var(--accent);font-size:1.2em}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
 .arm.armed{outline:3px solid var(--accent);animation:armP .6s ease-in-out infinite alternate}@keyframes armP{to{transform:scale(1.04)}}.arm:disabled{opacity:.35}
+.mban{display:flex;align-items:center;gap:14px;text-align:left;color:#fff;border-radius:18px;padding:14px 18px;margin:6px 0 12px;box-shadow:0 8px 24px #0006;animation:mbIn .7s cubic-bezier(.2,1.6,.4,1) both,mbP 1.6s ease-in-out .8s infinite alternate}.mban .me{font-size:2.6em;line-height:1}.mban b{display:block;font-size:1.35em;letter-spacing:.5px;text-shadow:0 2px 0 #0004}.mban small{display:block;font-size:.95em;opacity:.95;margin-top:2px}
+@keyframes mbIn{from{transform:scale(.3) rotate(-6deg);opacity:0}}@keyframes mbP{to{transform:scale(1.03)}}
+body.tv .mban{font-size:1.3em}
 .ctrl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 6px}
 .ctrl button{padding:6px 10px;font-size:.85em}
 #qr{background:#fff;padding:10px;border-radius:12px;align-self:center}#qr img,#qr canvas{display:block}
@@ -140,7 +143,7 @@ body.tv .rows{max-width:none}
 .eq{display:flex;gap:6px;align-items:flex-end;height:70px}.eq i{width:12px;background:var(--accent);border-radius:4px;animation:eqb .9s ease-in-out infinite alternate}.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}.eq i:nth-child(5){animation-delay:-.45s}.eq.pz i{animation-play-state:paused}
 @keyframes eqb{from{height:15%}to{height:100%}}
 body.tv .wrap>.intro{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:3vw;align-items:center}
-body.tv .intro>*{grid-column:1/-1}body.tv .intro>.box{grid-column:1;grid-row:3;margin:0}body.tv .intro>.ie{grid-column:2;grid-row:3}
+body.tv .intro>*{grid-column:1/-1}body.tv .intro>.mban{grid-row:3}body.tv .intro>.box{grid-column:1;grid-row:4;margin:0}body.tv .intro>.ie{grid-column:2;grid-row:4}
 body.tv .wrap:has(>.scb)>h1{grid-column:1}
 body.tv .pic{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:center;column-gap:2vw}
 body.tv .pic>#cvslot{grid-column:1;grid-row:1/span 6;width:auto!important}body.tv .pic>:not(#cvslot){grid-column:2}
@@ -2130,7 +2133,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612081957;
+const VER=2612082046;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2647,7 +2650,7 @@ function spinV(st){const left=cfgGames().filter(g=>!(st.done||{})[g]),L=left.len
  return `<div class="box center"><h2>🎰 ¿Qué juego toca?</h2><div class="reel"><div style="--to:-${(seq.length-1)*64}px">${seq.map(g=>`<div>${GAMES[g].n}</div>`).join("")}</div></div><p class="muted">Quedan ${left.length} juegos</p></div>`+score(true)}
 function introV(st,tv){const g=GAMES[st.g]||{},T=team(),sg=Math.round(secs(st.g)*(["trivial","banderas","calculo"].includes(st.g)?{f:1.5,m:1,d:.6}[DIF()]:1));if(st.g==="cadena")loadDic();if(st.g==="letras")loadDic2();
  const wh=T&&["speed","all","turn"].includes(g.k)?(who(st.g)==="one"?(g.k==="turn"?"Canta uno por equipo (va rotando)":"Contesta un portavoz por equipo (va rotando)"):(g.k==="turn"?"Canta todo el equipo":"Puede contestar todo el equipo")):"";
- return `<div class="box center intro"><div class="muted">Siguiente juego · ${st.gi} de ${cfgGames().length}</div><h1>${g.n}</h1><div class="box" style="text-align:left;background:var(--bg)"><h2>📋 Cómo se juega</h2><ul style="margin:0;padding-left:1.2em;font-size:1.05em;display:flex;flex-direction:column;gap:6px">${String(g.rules).split("|").map(x=>`<li>${x}</li>`).join("")}</ul>${wh&&!ONE()?`<p class="muted" style="margin:0">👥 ${wh}</p>`:""}${ONE()&&st.g==="impostor"?`<p style="margin:0">📱 <b>Un móvil por equipo:</b> se juega pasándose el móvil del anfitrión. Cada uno ve su palabra en secreto, se dan las pistas en orden y luego vota cada uno con ese móvil. Puntos: cada voto acertado da +1 a su equipo; cada voto fallado de un equipo rival da +1 al equipo del impostor; los compañeros del impostor solo suman si aciertan y el voto del impostor no cuenta.</p>`:""}${ONE()&&st.g==="pictionary"?`<p style="margin:0">📱 <b>Un móvil por equipo:</b> el equipo que dibuja adivina en voz alta y el que dibuja pulsa «Lo ha adivinado mi equipo». Los otros equipos ven la palabra para vigilar.</p>`:""}<p class="muted" style="margin:0">⏱ ${g.k==="imp"?"Pistas sin límite y 35 s para votar":g.k==="hang"?"Sin límite de tiempo":sg+" s por ronda"} · ${NR()} rondas${TURNK.includes(g.k)?` (${room.cfg.vueltas||1} turno${(room.cfg.vueltas||1)>1?"s":""} para cada ${T?"equipo":"jugador"})`:""}</p></div><div class="ie"><p class="muted">Empieza en…</p><div class="stage">${CLK}</div></div>${!tv&&amCtrl()?`<button class="pri" style="padding:16px" data-a="goNow">▶ Empezar ya</button>`:`<p class="muted">El anfitrión puede empezar antes</p>`}</div>`}
+ return `<div class="box center intro"><div class="muted">Siguiente juego · ${st.gi} de ${cfgGames().length}</div><h1>${g.n}</h1>${modeBan(st.g)}<div class="box" style="text-align:left;background:var(--bg)"><h2>📋 Cómo se juega</h2><ul style="margin:0;padding-left:1.2em;font-size:1.05em;display:flex;flex-direction:column;gap:6px">${String(g.rules).split("|").map(x=>`<li>${x}</li>`).join("")}</ul>${wh&&!ONE()?`<p class="muted" style="margin:0">👥 ${wh}</p>`:""}${ONE()&&st.g==="impostor"?`<p style="margin:0">📱 <b>Un móvil por equipo:</b> se juega pasándose el móvil del anfitrión. Cada uno ve su palabra en secreto, se dan las pistas en orden y luego vota cada uno con ese móvil. Puntos: cada voto acertado da +1 a su equipo; cada voto fallado de un equipo rival da +1 al equipo del impostor; los compañeros del impostor solo suman si aciertan y el voto del impostor no cuenta.</p>`:""}${ONE()&&st.g==="pictionary"?`<p style="margin:0">📱 <b>Un móvil por equipo:</b> el equipo que dibuja adivina en voz alta y el que dibuja pulsa «Lo ha adivinado mi equipo». Los otros equipos ven la palabra para vigilar.</p>`:""}<p class="muted" style="margin:0">⏱ ${g.k==="imp"?"Pistas sin límite y 35 s para votar":g.k==="hang"?"Sin límite de tiempo":sg+" s por ronda"} · ${NR()} rondas${TURNK.includes(g.k)?` (${room.cfg.vueltas||1} turno${(room.cfg.vueltas||1)>1?"s":""} para cada ${T?"equipo":"jugador"})`:""}</p></div><div class="ie"><p class="muted">Empieza en…</p><div class="stage">${CLK}</div></div>${!tv&&amCtrl()?`<button class="pri" style="padding:16px" data-a="goNow">▶ Empezar ya</button>`:`<p class="muted">El anfitrión puede empezar antes</p>`}</div>`}
 function roundV(st,tv){const g=GAMES[st.g],it=item(st.g,st.p,st.r),hd=`<div class="muted center">${g.n} · Ronda ${st.r+1}/${NR()}${st.pz?" · ⏸ Pausa":""}</div>`;
  if(g.k==="turn")return cantaV(st,tv,it,hd);
  if(g.k==="imp")return impV(st,tv,it,hd);
@@ -2868,6 +2871,13 @@ async function scoreEst(st){const it=item(st.g,st.p,st.r),P=room.players||{},T=t
  const up={},tp={};for(const u in pts){up["sc/"+u]=SV.increment(pts[u]);if(T&&P[u].t>=0)tp[P[u].t]=(tp[P[u].t]||0)+pts[u]}for(const t in tp)up["sct/"+t]=SV.increment(tp[t]);if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);
  const res=`Respuesta: <b>${fmtN(A)}</b> ${esc(it.u||"")}`+(E.length?rowsH(E.sort((a,b)=>Math.abs(+a[1].v-A)-Math.abs(+b[1].v-A)).map(([u,v])=>({l:esc(P[u].n),c:pts[u]?"+"+pts[u]:"0",s:`dijo ${fmtN(v.v)} · ${+v.v===A?"🎯 ¡exacto!":"a "+fmtN(Math.abs(+v.v-A))}`,w:!!pts[u]}))):"<br>Nadie ha respondido");
  return upd({ph:"reveal",end:now()+10000,tot:10000,pz:false,win:null,sub:null,res})}
+function modeBan(gk){if(!team())return "";const g=GAMES[gk],K=g.k;let e,t,d,c;
+ if(ONE()){e="📱";t="UN MÓVIL POR EQUIPO";d="Jugáis juntos con el móvil del equipo: hablad y contestad en grupo";c="#a855f7,#6366f1"}
+ else if(["turn","tabu","pic","qs"].includes(K)){e="🎭";t="POR TURNOS EN EQUIPO";d=K==="pic"?"Uno dibuja y su equipo adivina (cada uno con su móvil)":gk==="mimica"?"Uno hace la mímica y su equipo adivina (cada uno con su móvil)":K==="tabu"?"Uno describe y su equipo adivina (cada uno con su móvil)":"Por turnos, cada uno con su móvil";c="#f97316,#ef4444"}
+ else if(K==="imp"){e="🕵️";t="TODOS JUNTOS";d="Cada uno con su móvil: dad pistas y votad";c="#ef4444,#be123c"}
+ else if(who(gk)==="one"){e="☝️";t="SOLO CONTESTA UNO POR EQUIPO";d="Cambia cada ronda. Los demás podéis ayudar hablando";c="#f59e0b,#eab308"}
+ else{e="📱📱";t="CADA UNO CON SU MÓVIL";d="Todos contestan y los puntos se suman a su equipo";c="#10b981,#06b6d4"}
+ return `<div class="mban" style="background:linear-gradient(135deg,${c})"><div class="me">${e}</div><div><b>${t}</b><small>${d}</small></div></div>`}
 let ctrlO=false,tvH=0;
 const tvUZ=()=>{let z=1;try{z=+localStorage.getItem("tvz")||1}catch(e){}return Math.max(.5,Math.min(1.3,z))};
 function tvFit(force){if(role!=="tv"){if(app.style.transform){app.style.transform="";app.style.width=""}return}const nh=app.scrollHeight;if(!force&&Math.abs(nh-tvH)<4)return;
