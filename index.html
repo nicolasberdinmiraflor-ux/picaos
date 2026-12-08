@@ -2133,7 +2133,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612082054;
+const VER=2612082056;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2572,6 +2572,7 @@ document.addEventListener("pointerdown",()=>{try{actx=actx||new(window.AudioCont
 let tuneT=null,tuneG=null;
 function tnote(g,f,t,d,ty,v){const o=actx.createOscillator(),e=actx.createGain();o.type=ty;o.frequency.value=f;o.connect(e);e.connect(g);e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v,t+.015);e.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d+.05)}
 const TUNES=[
+ [165,"76:2 71:1 72:1 74:2 72:1 71:1 69:2 69:1 72:1 76:2 74:1 72:1 71:3 72:1 74:2 76:2 72:2 69:2 69:4 0:1 74:2 77:1 81:2 79:1 77:1 76:3 72:1 76:2 74:1 72:1 71:2 71:1 72:1 74:2 76:2 72:2 69:2 69:4"],
  [180,"72:2 72:1 74:1 77:1 76:1 74:2 79:2 79:2 79:1 81:1 76:1 77:1 74:2 79:2 79:2 79:1 81:1 76:1 77:1 74:1 72:1 84:1 83:1 81:1 79:1 77:1 76:1 74:2 72:2"],
  [150,"64:1 69:1 71:1 72:1 69:4 64:1 69:1 71:1 72:1 69:4 64:1 69:1 71:1 72:3 71:1 69:1 72:3 71:1 69:1 76:3 76:1 76:1 76:1 76:1 74:1 76:1 77:1 77:4 77:1 76:1 74:1 77:1 76:3 74:1 72:1 71:2 76:2 72:2 71:2 69:4"],
  [150,"62:1 63:1 64:1 72:2 64:1 72:2 64:1 72:6 72:1 74:1 75:1 76:1 72:1 74:1 76:2 71:1 74:2 72:6"],
