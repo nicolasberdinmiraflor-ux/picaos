@@ -2133,7 +2133,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612121514;
+const VER=2612121516;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2196,6 +2196,7 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
    else if(st.sub==="think"&&t>=st.end)run(()=>upd({sub:"wait",end:null}));
    else if(st.sub==="sing"&&t>=st.end)run(()=>upd({sub:"judge",end:null}));
    else if(st.sub==="rsing"&&t>=st.end)run(()=>upd({sub:"rjudge",end:null}));
+   else if(st.sub==="fail"&&st.end&&t>=st.end)run(()=>reveal(null));
    return;
   case"reveal":if(st.end&&!st.pz&&t>=st.end)run(()=>st.r+1<NR()?startRound(st.r+1):toGend());return;
   case"gend":if(!st.pz&&t>=st.end)run(nextGame);return}}
@@ -2491,7 +2492,7 @@ const A={
  endS(){if(confirm("¿Terminar la sesión?"))upd({ph:"end",end:null,pz:false})},
  cStart(){const s=secs("canta")*1000;upd({sub:"sing",end:now()+s,tot:s,pz:false})},
  cOk(){const st=room.st;if(st.sub==="rsing"||st.sub==="rjudge")return reveal({u:st.rb,t:st.rtm});reveal({u:st.sg||"",t:st.stm})},
- cFail(){const st=room.st;upd({sub:"fail",end:null,pz:false,tr:(st.sub==="rsing"||st.sub==="rjudge")?[...(st.tr||[]),st.rb]:(st.tr||[]),rb:null})},
+ cFail(){const st=room.st;upd({sub:"fail",end:now()+5000,tot:5000,pz:false,tr:(st.sub==="rsing"||st.sub==="rjudge")?[...(st.tr||[]),st.rb]:(st.tr||[]),rb:null})},
  cReb(){},
  cClaim(){const st=room.st,P=room.players||{},mp=P[me.uid];if(st.sub!=="fail"||!canClaim(st))return;const T=secs("canta")*1000;upd({sub:"rsing",rb:me.uid,rtm:team()&&mp.t>=0?mp.t:-1,end:now()+T,tot:T,pz:false})},
  cNext(){reveal(null)}
@@ -2815,7 +2816,7 @@ function cantaV(st,tv,it,hd){const P=room.players,nm=st.sg?(P[st.sg]?.n||"?"):"E
  const showW=st.sub==="think"||st.sub==="fail"||RB;
  let h=`<div class="box center">${hd}<div>Turno de <b>${esc(nm)}</b> ${team()?tdot(st.stm):""}</div><span class="muted">${it.l==="en"?"INGLÉS":"ESPAÑOL"}</span><div class="stage"><div class="big">${showW?esc(cap(it.q)):"?"}</div>${CLK}</div><p><b>${m}</b></p>`;
  if(st.sub==="wait"&&(mine||C))h+=`<button class="pri" data-a="cStart">¡Empezar a cantar!</button>`;
- if(st.sub==="fail"&&canClaim(st))h+=`<button class="pri" style="padding:18px;font-size:1.2em" data-a="cClaim">🎤 ¡Rebote! La canto yo</button>`;
+ if(st.sub==="fail")h+=`<div class="stage">${CLK}</div><p class="muted">5 segundos para el rebote…</p>`;if(!tv&&st.sub==="fail"&&canClaim(st))h+=`<button class="pri" style="padding:18px;font-size:1.2em" data-a="cClaim">🎤 ¡Rebote! La canto yo</button>`;
  if(st.sub==="fail"&&(st.tr||[]).length)h+=`<p class="muted">Ya lo han intentado: ${(st.tr||[]).map(u=>esc(P[u]?.n||"")).join(", ")}</p>`;
  if(C&&st.sub!=="think"){const q=encodeURIComponent(it.q);
   h+=`<div class="muted">Palabra: <b>${esc(it.q)}</b> · Comprobar: <a target="_blank" rel="noopener" href="https://open.spotify.com/search/${q}">Spotify</a> · <a target="_blank" rel="noopener" href="https://www.musixmatch.com/search?query=${q}">Musixmatch</a> · <a target="_blank" rel="noopener" href="https://genius.com/search?q=${q}">Genius</a></div>`;
