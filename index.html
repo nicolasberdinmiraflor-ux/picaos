@@ -208,6 +208,7 @@ const GAMES={
  oculta:{n:"Palabra oculta",k:"wrd",secs:120,rules:"Hay una palabra secreta de 5 letras (la misma para todos) y tienes 5 intentos para adivinarla.|Escribe una palabra de 5 letras que exista y pulsa ENTER.|🟩 Verde: la letra está y en su sitio. 🟨 Amarillo: la letra está pero en otro sitio. ⬛ Gris: no está.|Puntos: a la 1ª +5, a la 2ª +4, a la 3ª +3, a la 4ª +2, a la 5ª +1. El primero en acertarla: +1 más."},
  cuanto:{n:"¿Cuánto?",k:"est",secs:35,rules:"Sale una pregunta con un número: habitantes, alturas, distancias, años, récords…|Escribe tu cifra (número entero, sin decimales). Solo se puede mandar una vez.|Si la clavas exacta: +3. Si nadie la clava, el que más se acerque (por arriba o por abajo): +1. Si hay empate, puntúan todos."},
  mimica:{n:"Mímica",k:"tabu",secs:60,rules:"Por turnos, a uno le toca hacer la mímica: mantiene pulsado el botón para ver lo que tiene que representar y al soltar se oculta y empieza la cuenta atrás (60 s).|Sin hablar ni hacer sonidos, solo con gestos.|Los demás ESCRIBEN la respuesta en su móvil (vale sin tildes y en plural). Por equipos, solo adivina su equipo.|Punto para el que acierta y para el que hace la mímica (o para su equipo)."},
+ sigue:{n:"¿Cómo sigue?",k:"cont",secs:30,rules:"Suena un trozo de una canción (en la tele, o en el móvil del anfitrión) y de repente se corta.|Escribe en tu móvil cómo sigue la letra. Solo una respuesta, y cuenta quién la manda antes.|Luego la canción continúa y todos oyen cómo seguía de verdad.|El anfitrión marca las respuestas correctas: el primero en acertar gana +2 y los demás que acierten +1."},
  pictionary:{n:"Pictionary",k:"pic",secs:85,rules:"Uno dibuja la palabra en su móvil (colores, goma, fino o grueso, borrar) y los demás ven el dibujo en directo.|Los demás escriben qué es; la pista muestra cuántas letras tiene.|Acertar da +1 al que adivina y +1 al que dibuja.|Por equipos: adivina su equipo y en el último tercio del tiempo los rivales pueden robar el punto."},
  ahorcado:{n:"Ahorcado",k:"hang",secs:0,rules:"Todos tienen la MISMA palabra, pero cada uno juega por su cuenta en su móvil.|Toca letras para descubrirla. Tienes 6 fallos: cabeza, cuerpo, dos brazos y dos piernas.|No hay tiempo: gana +1 el primero que descubra la palabra entera. Si todos se quedan ahorcados, nadie puntúa."},
  canta:{n:"Canta la palabra",k:"turn",secs:35,rules:"Al que le toca ve la palabra 5 segundos (en español, inglés o los dos).|Pulsa ¡Empezar a cantar! y tiene que cantar una canción que la lleve antes de que acabe el tiempo.|El anfitrión decide si vale (+1) y puede comprobarla en Spotify, Musixmatch o Genius.|Si falla, ¡rebote!: cualquier otro jugador (o equipo rival) pulsa «La canto yo» y si la canta se lleva el punto. El turno sigue su orden normal."}
@@ -2789,7 +2790,7 @@ const isBad=it=>BAD.test(String((it.q||"")+" "+(it.a||"")+" "+(it.opts||[]).join
 const DIF=()=>room.cfg?.dif||"m";
 const EASY=new Set("ES FR DE IT PT GB IE US CA MX BR AR CL CO PE VE CU EC UY BO PY CR PA DO JP CN KR IN RU TR GR NL BE CH AT SE NO DK FI PL CZ HU RO UA MA EG ZA AU NZ SA AE TH VN PH ID NG KE SN DZ TN".split(" "));
 const PE=PAISES.filter(c=>EASY.has(c[0])),PH=PAISES.filter(c=>!EASY.has(c[0])),PM=[...PE,...PE,...PE,...PH];
-function item(g,p,r){const S=room.st;if(S&&S.it&&S.itk===g+"|"+p+"|"+r+"|"+(S.mk||0))return S.it;const b=p*ROUNDS+r;if(g==="musica")return itemI(g,b+(room.st?.mk||0)*1009);if(!room.cfg?.fam)return itemI(g,b);for(let k=0;k<40;k++){const it=itemI(g,b+k*1009);if(!isBad(it))return it}return itemI(g,b)}
+function item(g,p,r){const S=room.st;if(S&&S.it&&S.itk===g+"|"+p+"|"+r+"|"+(S.mk||0))return S.it;const b=p*ROUNDS+r;if(g==="musica"||g==="sigue")return itemI(g,b+(room.st?.mk||0)*1009);if(!room.cfg?.fam)return itemI(g,b);for(let k=0;k<40;k++){const it=itemI(g,b+k*1009);if(!isBad(it))return it}return itemI(g,b)}
 function itemI(g,i){const rn=R(i*7919+g.length*104729);
  if(g==="huecos"){const w=PAL[i%PAL.length],L=[...w],o=sh([...L.keys()],rn),h=new Set(o.slice(0,Math.max(1,Math.round(L.length*.45))));return{q:L.map((c,j)=>h.has(j)?"_":c.toUpperCase()).join(" "),a:w}}
  if(g==="anagrama"){const w=PAL[(i+257)%PAL.length],U=w.toUpperCase(),L=[...U];for(let k=0;k<9;k++){sh(L,rn);if(L.join("")!==U)break}return{q:L.join(" "),a:w}}
@@ -2819,6 +2820,7 @@ function itemI(g,i){const rn=R(i*7919+g.length*104729);
  if(g==="oculta"){const w=WRD[i%WRD.length];return{q:w,a:w}}
  if(g==="cuanto"){const x=CUA[i%CUA.length];return{q:x[0],a:x[1],u:x[2]}}
  if(g==="mimica"){const w=MIM[(i*71)%MIM.length];return{q:w,a:w,tb:[]}}
+ if(g==="sigue"){const x=MUS[(i*7+311)%MUS.length];return{q:x[1],a:x[0],y:x[2]}}
  if(g==="musica"){const x=MUS[i%MUS.length];return{q:x[1],a:x[0],y:x[2]}}
  if(g==="stop"){const LS="abcdefghijlmnoprstv",CT=["Nombre","Apellido","Animal","País o ciudad","Comida","Fruta o verdura","Color","Profesión","Cosa de casa","Deporte","Parte del cuerpo","Ropa","Objeto del colegio"],c=[];
   while(c.length<5){const x=CT[Math.floor(rn()*CT.length)];if(!c.includes(x))c.push(x)}const pm=sh([...LS],R(Math.floor(i/ROUNDS)*7919+13));return{q:pm[(i%ROUNDS)%LS.length].toUpperCase(),a:"",cats:c}}
@@ -2854,7 +2856,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612122055;
+const VER=2612122106;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2910,6 +2912,10 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
    if(G().k==="hang"){listenAns(st);const it=item(st.g,st.p,st.r),P=room.players||{},E=Object.entries(ans).filter(([u,v])=>v&&P[u]),ok=E.filter(([u,v])=>v.a&&okA(v.a,it)).sort((a,b)=>(a[1].t||0)-(b[1].t||0));if(ok.length)return run(()=>reveal({u:ok[0][0],t:P[ok[0][0]].t}));const on=ps().filter(p=>onl(p.u));if(on.length&&on.every(p=>(ans[p.u]||{}).x))run(()=>reveal(null));return}
    if(G().k==="num"){listenAns(st);if(t>=st.end)run(()=>scoreNum(st));return}
    if(G().k==="wrd"||G().k==="est"){listenAns(st);const on=ps().filter(p=>onl(p.u)),dn=u=>{const v=ans[u];return v&&(G().k==="est"?v.v!=null:(v.ok||(v.n||0)>=5))};if((st.end&&t>=st.end)||(on.length&&on.every(p=>dn(p.u))))run(()=>G().k==="wrd"?scoreWrd(st):scoreEst(st));return}
+   if(G().k==="cont"){if(st.sub==="load"){if(!musBusy){musBusy=true;musLoad(st).finally(()=>musBusy=false)}return}
+    if(st.sub==="play"&&st.end&&t>=st.end)return run(()=>upd({sub:"write",end:now()+secs("sigue")*1000,tot:secs("sigue")*1000}));
+    if(st.sub==="write"){listenAns(st);const on=ps().filter(p=>onl(p.u));if((st.end&&t>=st.end)||(on.length&&on.every(p=>ans[p.u]&&ans[p.u].a))){const P=room.players||{},al=Object.entries(ans).filter(([u,v])=>v&&v.a&&P[u]).sort((a,b)=>(a[1].t||0)-(b[1].t||0)).map(([u,v])=>({u,a:String(v.a).slice(0,140)}));run(()=>upd({sub:"listen",end:null,tot:null,al,okm:null}))}}
+    return}
    if(G().k==="mus"){if(st.sub==="load"){if(!musBusy){musBusy=true;musLoad(st).finally(()=>musBusy=false)}return}listenAns(st);if(st.end&&t>=st.end)run(()=>scoreMus(st));return}
    if(G().k==="stop"){listenAns(st);if(t>=st.end)run(()=>scoreStop(st));return}
    if(G().k==="long"){listenAns(st);if(t>=st.end)run(()=>scoreLong(st));return}
@@ -2963,13 +2969,13 @@ function toGend(){const st=room.st;return upd({ph:"gend",end:now()+12000,tot:120
 async function beginGame(g){if(!GAMES[g])return nextGame();await db.ref(`rooms/${code}/ans`).remove();
  return upd({nr:g==="mimica"&&!ONE()?mimN():TURNK.includes(GAMES[g].k)?turnUnits()*(room.cfg.vueltas||1):g==="cadena"?3:["calculo","sinon","trivial","colores","banderas"].includes(g)?8:null,snap:room.sc||{},snapt:room.sct||{},ph:"intro",g,p:partida(g),gi:(room.st.gi||0)+1,r:0,it:null,itk:null,end:now()+30000,tot:30000,pz:false,win:null,sub:null,["done/"+g]:true})}
 function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,win:null,resp:null,it:null,itk:null};
- if(GAMES[g].k!=="mus"){o.mk=null;const S=room.st;room.st={...S,it:null};try{o.it=JSON.parse(JSON.stringify(item(g,st.p,r)));o.itk=g+"|"+st.p+"|"+r+"|0"}catch(e){}room.st=S}
+ if(GAMES[g].k!=="mus"&&GAMES[g].k!=="cont"){o.mk=null;const S=room.st;room.st={...S,it:null};try{o.it=JSON.parse(JSON.stringify(item(g,st.p,r)));o.itk=g+"|"+st.p+"|"+r+"|0"}catch(e){}room.st=S}
  if(team()){o.resp={};for(let k=0;k<room.cfg.teams;k++){const m=members(k);if(m.length)o.resp[k]=m[(st.gi*3+r)%m.length].u}}
  const K=GAMES[g].k,TT=secs(g)*1000*(["trivial","banderas","calculo"].includes(g)?{f:1.5,m:1,d:.6}[DIF()]:1);o.imp=null;o.res=null;o.vr=null;o.vs=null;o.gu=null;o.cg=null;o.im2=null;
  if(K==="speed"||K==="all"||K==="long"||K==="num"||K==="stop"||K==="wrd"||K==="est")Object.assign(o,{end:t+TT,tot:TT,sub:null});
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
- else if(K==="mus")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,mk:0});
+ else if(K==="mus"||K==="cont")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,mk:0,al:null,okm:null});
  else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[...new Set([...(r>0&&st.used||[]),norm(w0)])],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
  else if(K==="imp"&&ONE()){const M=[];ps().forEach(p=>{const ns=(p.m||"").split(",").map(x=>x.trim()).filter(Boolean);(ns.length?ns:[p.n]).forEach(n=>M.push({n,t:p.t}))});const ix=sh([...M.keys()],Math.random),n=M.length>12?3:M.length>6?2:1,mi=ix.slice(0,n);
   Object.assign(o,{M,mi,ord:sh([...M.keys()],Math.random),ri:0,oi:0,vi:0,pv:null,sub:"pass",end:null,tot:null})}
@@ -3090,6 +3096,9 @@ const A={
  async stpVal(v){if(!isHost())return toast("Solo el anfitrión puede validar","minus");const st=room.st;if(st.ph!=="reveal"||st.g!=="stop")return;const [u,k,...ar]=v.split("|"),a=ar.join("|"),it=item(st.g,st.p,st.r),c=it.cats[+k],P=room.players||{};if(!c||!P[u])return;
   const n=((st.sw||{})[k]||{})[singK(norm(a)).replace(/[.#$\/\[\]]/g,"")]>1?1:2,up={["sc/"+u]:SV.increment(n),["sx/"+c+"/"+singK(norm(a))]:true};if(team()&&P[u].t>=0)up["sct/"+P[u].t]=SV.increment(n);await db.ref(`rooms/${code}`).update(up);
   upd({res:String(st.res).split(svB(u,k,a)).join(`<b>${esc(a)}</b> (+${n} ✓)`)})},
+ contSend(){const st=room.st,i=$("#ans");if(!i||st.ph!=="round"||st.sub!=="write")return;const rid=RID(st);if(myFb===rid)return;const v=i.value.trim();if(!v)return;myFb=rid;i.value="";db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({a:v.slice(0,140),t:SV.TIMESTAMP});render()},
+ contMark(u){const st=room.st;if(me.uid!==room.host||st.sub!=="listen")return;db.ref(`rooms/${code}/st/okm/${u}`).set(st.okm&&st.okm[u]?null:true)},
+ contScore(){if(me.uid!==room.host||room.st.sub!=="listen")return;contScore()},
  musTap(){musBlk=false;musSync(true);render()},
  tvZ(v){const z=Math.round((tvUZ()+(+v)*.1)*10)/10;try{localStorage.setItem("tvz",String(Math.max(.5,Math.min(1.3,z))))}catch(e){}tvFit(1)},
  wdK(c){const st=room.st;if(st.ph!=="round"||wdS.rid!==RID(st)||wdS.done)return;const f=$("#fb");
@@ -3258,7 +3267,7 @@ function kbKey(k){const i=$("#ans");if(!i)return;let v=i.value;
 let FREQ=null,FN=null,frqL=null,kbSw=null,kbAlt=null;
 const deac=w=>w.normalize("NFD").replace(/n\u0303/g,"ñ").replace(/[\u0300-\u036f]/g,"").normalize("NFC");
 function frqLoad(){if(frqL)return frqL;frqL=fetch("frecuentes.txt").then(r=>r.text()).then(t=>{FREQ=t.split("\n").filter(Boolean);FN=FREQ.map(deac);kbSug()}).catch(()=>{frqL=null});return frqL}
-const kbNoSug=()=>["anagrama","huecos","calculo","stop","oculta","cuanto","mimica"].includes(room.st?.g);
+const kbNoSug=()=>["anagrama","huecos","calculo","stop","oculta","cuanto","mimica","sigue"].includes(room.st?.g);
 function lastW(v){const m=v.match(/(\S*)$/);return m?m[1]:""}
 function ed1(a,b){if(Math.abs(a.length-b.length)>1||a===b)return false;let i=0,j=0,e=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;continue}if(++e>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return e+(a.length-i)+(b.length-j)<=1}
 function kbSug(){const el=document.getElementById("kbs");if(!el)return;const i=$("#ans");let L=[];
@@ -3312,7 +3321,7 @@ function startTune(seed,vol=1){stopTune();if(!sndOn())return;try{actx=actx||new(
 let tuneK=null;
 function stopTune(){tuneK=null;clearTimeout(tuneT);tuneT=null;if(tuneG&&actx){const g=tuneG;try{g.gain.setTargetAtTime(0,actx.currentTime,.15)}catch(x){}setTimeout(()=>{try{g.disconnect()}catch(x){}},900)}tuneG=null}
 function fx(){const st=room.st;if(!st)return;
- if(role==="tv"||(!room.tv&&me&&me.uid===room.host)){let mk=null;if(st.ph==="spin"||(st.ph==="intro"&&!(st.end&&st.end-now()<3500)))mk="i"+st.gi;else if((st.ph==="round"||st.ph==="reveal")&&!st.pz&&st.g&&st.g!=="musica")mk="g"+st.gi;
+ if(role==="tv"||(!room.tv&&me&&me.uid===room.host)){let mk=null;if(st.ph==="spin"||(st.ph==="intro"&&!(st.end&&st.end-now()<3500)))mk="i"+st.gi;else if((st.ph==="round"||st.ph==="reveal")&&!st.pz&&st.g&&st.g!=="musica"&&st.g!=="sigue")mk="g"+st.gi;
   if(mk!==tuneK){if(mk){startTune(mk[0]==="g"?[...st.g].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0:null,mk[0]==="g"?.55:1);if(tuneG)tuneK=mk}else stopTune()}}const k=st.ph+"|"+st.gi+"|"+st.r+"|"+(st.sub||"");if(k===prevKey)return;const pk=prevKey;prevKey=k;if(!pk)return;
  if(st.ph==="round"&&st.r===0&&pk.startsWith("intro")){ovl("¡YA!");setTimeout(()=>ovl(""),900)}
  if(st.ph==="reveal"&&st.sub!=="miss"){const okR=st.win||/✓|🎉|Acertada|adivinado|Aciertan/.test(st.res||"");flash(okR?"#3fdc8f":"#ff5d73");
@@ -3383,6 +3392,7 @@ function roundV(st,tv){const g=GAMES[st.g],it=item(st.g,st.p,st.r),hd=`<div clas
  if(g.k==="long")return longV(st,tv,it,hd);
  if(g.k==="stop")return stopV(st,tv,it,hd);
  if(g.k==="mus")return musV(st,tv,it,hd);
+ if(g.k==="cont")return contV(st,tv,it,hd);
  if(g.k==="num")return numV(st,tv,it,hd);
  if(g.k==="hang")return hangV(st,tv,it,hd);
  if(g.k==="wrd")return wrdV(st,tv,it,hd);
@@ -3610,17 +3620,43 @@ function tvFit(force){if(role!=="tv"){if(app.style.transform){app.style.transfor
  if(Math.abs(z-1)>.01){app.style.transformOrigin="top left";app.style.transform=`scale(${z})`;app.style.width=(100/z)+"vw";document.body.style.overflow="hidden"}else document.body.style.overflow="";tvH=app.scrollHeight}
 addEventListener("resize",()=>tvFit(1));
 const musAv=(m,f)=>f==="yr"?!m.yt:!m[f],musFld=m=>m.f&&musAv(m,m.f)?m.f:["ti","ar","yr"].find(f=>musAv(m,f));
+function contV(st,tv,it,hd){const rid=RID(st),H=me.uid===room.host&&role!=="tv";let h=`<div class="box center">${hd}<h2>🎤 ¿Cómo sigue?</h2>`;
+ if(st.sub==="load")return h+`<p class="muted">Buscando la canción…</p></div>`+(tv?score(true):"");
+ if(musPlayer()&&musBlk)h+=`<button class="pri" style="padding:18px;font-size:1.2em" data-a="musTap">🔊 Pulsa para que suene</button>`;
+ if(st.sub==="play")return h+`<div class="stage"><div class="eq${st.pz?" pz":""}"><i></i><i></i><i></i><i></i><i></i></div>${CLK}</div><p>¡Escuchad bien! En cuanto se corte, escribid cómo sigue.</p></div>`+(tv?score(true):"");
+ if(st.sub==="write"){h+=`<div class="big" style="font-size:clamp(1.8rem,9vw,3.4rem);color:var(--bad)">✋ ¿CÓMO SIGUE?</div><div class="stage">${CLK}</div>`;
+  if(tv){const n=Object.values(ans||{}).filter(v=>v&&v.a).length;return h+`<p class="muted">${n} ${n===1?"respuesta":"respuestas"}</p></div>`+score(true)}
+  if(myFb===rid)return h+`<p style="color:var(--ok)">✓ Enviado. Esperando a los demás…</p></div>`;
+  return h+`<form data-f="contSend" class="row"><input id="ans" type="text" autocomplete="off" placeholder="Escribe cómo sigue la letra…"><button class="pri">Enviar</button></form><div id="fb" class="muted"></div></div>`}
+ const P=room.players||{},al=st.al||[],ok=st.okm||{};
+ h+=`<div class="stage"><div class="eq${st.pz?" pz":""}"><i></i><i></i><i></i><i></i><i></i></div></div><p>🔊 Escuchad cómo sigue… ${H?"y marca las que estén bien:":""}</p>`;
+ h+=al.length?`<div class="list" style="text-align:left">${al.map((x,k)=>`<${H?`button data-a="contMark" data-v="${esc(x.u)}"`:"div"} style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border-radius:12px;border:2px solid ${ok[x.u]?"var(--ok)":"var(--line)"};${ok[x.u]?"background:color-mix(in srgb,var(--ok) 22%,transparent)":""}"><b>${k+1}. ${esc(P[x.u]?.n||"?")}</b>${ok[x.u]?" ✅":""}<br>«${esc(x.a)}»</${H?"button":"div"}>`).join("")}</div>`:`<p class="muted">Nadie ha escrito nada.</p>`;
+ if(H)h+=`<button class="pri" style="padding:16px;font-size:1.15em;margin-top:8px" data-a="contScore">✅ Puntuar y seguir</button>`;else if(!tv)h+=`<p class="muted">El anfitrión está corrigiendo…</p>`;
+ return h+`</div>`+(tv?score(true):"")}
+async function contScore(){const st=room.st,it=item(st.g,st.p,st.r),P=room.players||{},T=team(),al=st.al||[],ok=st.okm||{},pts={};let first=null;
+ al.forEach(x=>{if(ok[x.u]&&P[x.u]){pts[x.u]=first?1:2;if(!first)first=x.u}});
+ const up={},tp={};for(const u in pts){up["sc/"+u]=SV.increment(pts[u]);if(T&&P[u].t>=0)tp[P[u].t]=(tp[P[u].t]||0)+pts[u]}for(const t in tp)up["sct/"+t]=SV.increment(tp[t]);if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);
+ const res=`${st.cov?`<img src="${esc(st.cov)}" alt="" style="width:min(140px,36vw);border-radius:12px;display:block;margin:0 auto 8px">`:""}🎵 <b>${esc(it.q)}</b> — ${esc(it.a)}`+(al.length?rowsH(al.map(x=>({l:esc(P[x.u]?.n||"?"),c:pts[x.u]?"+"+pts[x.u]:"0",s:"«"+esc(x.a)+"»"+(first===x.u?" · ⚡ el primero":""),w:!!pts[x.u]}))):"<br>Nadie ha respondido");
+ return upd({ph:"reveal",end:now()+10000,tot:10000,pz:false,win:null,sub:null,res})}
 let musBusy=false,musMine={},musAu=null,musBlk=false;
 function dzJ(path){return new Promise((ok,ko)=>{const cb="dz"+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement("script"),tm=setTimeout(()=>{cl();ko("t")},9000);function cl(){clearTimeout(tm);try{delete window[cb]}catch(x){window[cb]=undefined}sc.remove()}window[cb]=d=>{cl();ok(d)};sc.onerror=()=>{cl();ko("e")};sc.src="https://api.deezer.com/"+path+"&output=jsonp&callback="+cb;document.head.appendChild(sc)})}
 async function musFind(it){for(const q of [`artist:"${it.a}" track:"${it.q.replace(/[()".]/g," ")}"`,`${it.a} ${it.q}`]){try{const d=await dzJ("search?limit=8&q="+encodeURIComponent(q)),x=(d.data||[]).find(x=>x.preview);if(x)return{mp:x.preview,cov:x.album?.cover_medium||""}}catch(e){}}return null}
-async function musLoad(st){const TT=secs("musica")*1000;for(let k=st.mk||0;k<4;k++){const it=itemI("musica",(st.p*ROUNDS+st.r)+k*1009),f=await musFind(it);if(room.st?.sub!=="load"||RID(room.st)!==RID(st))return;
-  if(f)return upd({it:JSON.parse(JSON.stringify(it)),itk:"musica|"+st.p+"|"+st.r+"|"+k,sub:null,mp:f.mp,cov:f.cov,mk:k,end:now()+TT+31500,tot:TT+31500})}
+async function musLoad(st){const G=st.g,TT=secs(G)*1000;for(let k=st.mk||0;k<4;k++){const it=itemI(G,(st.p*ROUNDS+st.r)+k*1009),f=await musFind(it);if(room.st?.sub!=="load"||RID(room.st)!==RID(st))return;
+  if(f)return upd(G==="sigue"?{it:JSON.parse(JSON.stringify(it)),itk:G+"|"+st.p+"|"+st.r+"|"+k,sub:"play",mp:f.mp,cov:f.cov,mk:k,end:now()+CUT*1000+1200,tot:CUT*1000+1200}:{it:JSON.parse(JSON.stringify(it)),itk:G+"|"+st.p+"|"+st.r+"|"+k,sub:null,mp:f.mp,cov:f.cov,mk:k,end:now()+TT+31500,tot:TT+31500})}
  return upd({ph:"reveal",end:now()+8000,tot:8000,sub:null,res:"⚠️ No se ha podido cargar la canción (¿hay internet?). Pasamos a la siguiente."})}
 const musClean=x=>String(x).replace(/\(.*?\)|\[.*?\]/g," ").replace(/\b(feat|ft)\..*$/i,"").replace(/^the\s+/i,"").replace(/[!¡?¿.,'’&]/g," ");
 function lev(a,b){const d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
 function musOk(v,t){const g=norm(musClean(v)),T=norm(musClean(t));if(!g||!T)return false;if(g===T)return true;if(T.length>=5&&lev(g,T)<=Math.floor(T.length/5))return true;return g.length>=5&&T.includes(g)&&g.length>=T.length*.6}
 const musPlayer=()=>role==="tv"||(!room.tv&&me&&me.uid===room.host);
-function musSync(force){const st=room.st,want=st&&musPlayer()&&st.g==="musica"&&st.ph==="round"&&st.mp&&!st.pz&&sndOn()?st.mp:null;
+const CUT=16;
+function musSync(force){const st=room.st;
+ if(st&&st.g==="sigue"){const on=musPlayer()&&st.ph==="round"&&st.mp&&!st.pz&&sndOn()&&(st.sub==="play"||st.sub==="listen");
+  if(!on){if(musAu&&!musAu.paused)musAu.pause();if(st.ph!=="round"&&musAu){musAu.src="";musAu=null}return}
+  if(!musAu||musAu.dataset.u!==st.mp){if(musAu)musAu.pause();musAu=new Audio(st.mp);musAu.dataset.u=st.mp;force=true;musAu.ontimeupdate=()=>{const S=room.st;if(S&&S.sub==="play"&&musAu.currentTime>=CUT)musAu.pause()}}
+  if(st.sub==="listen"&&musAu.currentTime<CUT-.5){try{musAu.currentTime=CUT-.3}catch(e){}}
+  if(st.sub==="play"&&musAu.currentTime>=CUT)return;
+  if(musAu.paused||force)musAu.play().then(()=>{if(musBlk){musBlk=false;lastH="";render()}}).catch(()=>{if(!musBlk){musBlk=true;lastH="";render()}});return}
+ const want=st&&musPlayer()&&st.g==="musica"&&st.ph==="round"&&st.mp&&!st.pz&&sndOn()?st.mp:null;
  if(!want){if(musAu&&!musAu.paused)musAu.pause();if(st&&st.ph!=="round"&&musAu){musAu.src="";musAu=null}return}
  if(!musAu||musAu.dataset.u!==want){if(musAu)musAu.pause();musAu=new Audio(want);musAu.dataset.u=want;force=true}
  if(musAu.paused||force)musAu.play().then(()=>{if(musBlk){musBlk=false;lastH="";render()}}).catch(()=>{if(!musBlk){musBlk=true;lastH="";render()}})}
