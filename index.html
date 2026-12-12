@@ -2133,7 +2133,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612121334;
+const VER=2612121335;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2239,7 +2239,7 @@ function gendData(st){const sn=st.snap||{},sc=room.sc||{},P=room.players||{};let
  else for(const u in P){const d=(sc[u]||0)-(sn[u]||0);if(d>bv){bv=d;best=(P[u].e||"")+" "+P[u].n}}return best?`${best} (${fmt(bv)})`:"Nadie"}
 function toGend(){const st=room.st;return upd({ph:"gend",end:now()+12000,tot:12000,pz:false,["hist/g"+(st.gi||0)]:{g:st.g,w:gendData(st)}})}
 async function beginGame(g){if(!GAMES[g])return nextGame();await db.ref(`rooms/${code}/ans`).remove();
- return upd({nr:TURNK.includes(GAMES[g].k)?turnUnits()*(room.cfg.vueltas||1):g==="cadena"?3:(["calculo","sinon","trivial","colores","banderas"].includes(g)&&(room.cfg.rondas||RDEF)===RDEF)?8:null,snap:room.sc||{},snapt:room.sct||{},ph:"intro",g,p:partida(g),gi:(room.st.gi||0)+1,r:0,it:null,itk:null,end:now()+30000,tot:30000,pz:false,win:null,sub:null,["done/"+g]:true})}
+ return upd({nr:TURNK.includes(GAMES[g].k)?turnUnits()*(room.cfg.vueltas||1):g==="cadena"?3:["calculo","sinon","trivial","colores","banderas"].includes(g)?8:null,snap:room.sc||{},snapt:room.sct||{},ph:"intro",g,p:partida(g),gi:(room.st.gi||0)+1,r:0,it:null,itk:null,end:now()+30000,tot:30000,pz:false,win:null,sub:null,["done/"+g]:true})}
 function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,win:null,resp:null,it:null,itk:null};
  if(GAMES[g].k!=="mus"){o.mk=null;const S=room.st;room.st={...S,it:null};try{o.it=JSON.parse(JSON.stringify(item(g,st.p,r)));o.itk=g+"|"+st.p+"|"+r+"|0"}catch(e){}room.st=S}
  if(team()){o.resp={};for(let k=0;k<room.cfg.teams;k++){const m=members(k);if(m.length)o.resp[k]=m[(st.gi*3+r)%m.length].u}}
