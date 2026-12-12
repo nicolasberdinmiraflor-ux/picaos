@@ -2816,7 +2816,7 @@ function cantaV(st,tv,it,hd){const P=room.players,nm=st.sg?(P[st.sg]?.n||"?"):"E
  const showW=st.sub==="think"||st.sub==="fail"||RB;
  let h=`<div class="box center">${hd}<div>Turno de <b>${esc(nm)}</b> ${team()?tdot(st.stm):""}</div><span class="muted">${it.l==="en"?"INGLÉS":"ESPAÑOL"}</span><div class="stage"><div class="big">${showW?esc(cap(it.q)):"?"}</div>${CLK}</div><p><b>${m}</b></p>`;
  if(st.sub==="wait"&&(mine||C))h+=`<button class="pri" data-a="cStart">¡Empezar a cantar!</button>`;
- if(st.sub==="fail")h+=`<div class="stage">${CLK}</div><p class="muted">5 segundos para el rebote…</p>`;if(!tv&&st.sub==="fail"&&canClaim(st))h+=`<button class="pri" style="padding:18px;font-size:1.2em" data-a="cClaim">🎤 ¡Rebote! La canto yo</button>`;
+ if(st.sub==="fail")h+=`<p class="muted">⏱ 5 segundos para el rebote…</p>`;if(!tv&&st.sub==="fail"&&canClaim(st))h+=`<button class="pri" style="padding:18px;font-size:1.2em" data-a="cClaim">🎤 ¡Rebote! La canto yo</button>`;
  if(st.sub==="fail"&&(st.tr||[]).length)h+=`<p class="muted">Ya lo han intentado: ${(st.tr||[]).map(u=>esc(P[u]?.n||"")).join(", ")}</p>`;
  if(C&&st.sub!=="think"){const q=encodeURIComponent(it.q);
   h+=`<div class="muted">Palabra: <b>${esc(it.q)}</b> · Comprobar: <a target="_blank" rel="noopener" href="https://open.spotify.com/search/${q}">Spotify</a> · <a target="_blank" rel="noopener" href="https://www.musixmatch.com/search?query=${q}">Musixmatch</a> · <a target="_blank" rel="noopener" href="https://genius.com/search?q=${q}">Genius</a></div>`;
