@@ -208,7 +208,7 @@ const GAMES={
  oculta:{n:"Palabra oculta",k:"wrd",secs:120,rules:"Hay una palabra secreta de 5 letras (la misma para todos) y tienes 5 intentos para adivinarla.|Escribe una palabra de 5 letras que exista y pulsa ENTER.|🟩 Verde: la letra está y en su sitio. 🟨 Amarillo: la letra está pero en otro sitio. ⬛ Gris: no está.|Puntos: a la 1ª +5, a la 2ª +4, a la 3ª +3, a la 4ª +2, a la 5ª +1. El primero en acertarla: +1 más."},
  cuanto:{n:"¿Cuánto?",k:"est",secs:35,rules:"Sale una pregunta con un número: habitantes, alturas, distancias, años, récords…|Escribe tu cifra (número entero, sin decimales). Solo se puede mandar una vez.|Si la clavas exacta: +3. Si nadie la clava, el que más se acerque (por arriba o por abajo): +1. Si hay empate, puntúan todos."},
  mimica:{n:"Mímica",k:"tabu",secs:60,rules:"Por turnos, a uno le toca hacer la mímica: mantiene pulsado el botón para ver lo que tiene que representar y al soltar se oculta y empieza la cuenta atrás (60 s).|Sin hablar ni hacer sonidos, solo con gestos.|Los demás ESCRIBEN la respuesta en su móvil (vale sin tildes y en plural). Por equipos, solo adivina su equipo.|Punto para el que acierta y para el que hace la mímica (o para su equipo)."},
- sigue:{n:"¿Cómo sigue?",k:"cont",secs:30,rules:"Suena un trozo de una canción (en la tele, o en el móvil del anfitrión) y de repente se corta.|Escribe en tu móvil cómo sigue la letra. Solo una respuesta, y cuenta quién la manda antes.|Luego la canción continúa y todos oyen cómo seguía de verdad.|El anfitrión marca las respuestas correctas: el primero en acertar gana +2 y los demás que acierten +1."},
+ sigue:{n:"¿Cómo sigue?",k:"cont",secs:30,rules:"Suena un trozo de una canción (en la tele, o en el móvil del anfitrión) y de repente se corta.|Escribe en tu móvil cómo sigue la letra. Solo una respuesta, y cuenta quién la manda antes.|Si se corta en una parte sin letra, el anfitrión puede pulsar «Seguir un poco» y se corta un poco más adelante.|Luego la canción continúa y todos oyen cómo seguía de verdad.|El anfitrión marca las respuestas correctas: el primero en acertar gana +2 y los demás que acierten +1."},
  pictionary:{n:"Pictionary",k:"pic",secs:85,rules:"Uno dibuja la palabra en su móvil (colores, goma, fino o grueso, borrar) y los demás ven el dibujo en directo.|Los demás escriben qué es; la pista muestra cuántas letras tiene.|Acertar da +1 al que adivina y +1 al que dibuja.|Por equipos: adivina su equipo y en el último tercio del tiempo los rivales pueden robar el punto."},
  ahorcado:{n:"Ahorcado",k:"hang",secs:0,rules:"Todos tienen la MISMA palabra, pero cada uno juega por su cuenta en su móvil.|Toca letras para descubrirla. Tienes 6 fallos: cabeza, cuerpo, dos brazos y dos piernas.|No hay tiempo: gana +1 el primero que descubra la palabra entera. Si todos se quedan ahorcados, nadie puntúa."},
  canta:{n:"Canta la palabra",k:"turn",secs:35,rules:"Al que le toca ve la palabra 5 segundos (en español, inglés o los dos).|Pulsa ¡Empezar a cantar! y tiene que cantar una canción que la lleve antes de que acabe el tiempo.|El anfitrión decide si vale (+1) y puede comprobarla en Spotify, Musixmatch o Genius.|Si falla, ¡rebote!: cualquier otro jugador (o equipo rival) pulsa «La canto yo» y si la canta se lleva el punto. El turno sigue su orden normal."}
@@ -2856,7 +2856,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612122106;
+const VER=2612122129;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2975,7 +2975,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  if(K==="speed"||K==="all"||K==="long"||K==="num"||K==="stop"||K==="wrd"||K==="est")Object.assign(o,{end:t+TT,tot:TT,sub:null});
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
- else if(K==="mus"||K==="cont")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,mk:0,al:null,okm:null});
+ else if(K==="mus"||K==="cont")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,mk:0,al:null,okm:null,cut:null,rp:null});
  else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[...new Set([...(r>0&&st.used||[]),norm(w0)])],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
  else if(K==="imp"&&ONE()){const M=[];ps().forEach(p=>{const ns=(p.m||"").split(",").map(x=>x.trim()).filter(Boolean);(ns.length?ns:[p.n]).forEach(n=>M.push({n,t:p.t}))});const ix=sh([...M.keys()],Math.random),n=M.length>12?3:M.length>6?2:1,mi=ix.slice(0,n);
   Object.assign(o,{M,mi,ord:sh([...M.keys()],Math.random),ri:0,oi:0,vi:0,pv:null,sub:"pass",end:null,tot:null})}
@@ -3097,6 +3097,8 @@ const A={
   const n=((st.sw||{})[k]||{})[singK(norm(a)).replace(/[.#$\/\[\]]/g,"")]>1?1:2,up={["sc/"+u]:SV.increment(n),["sx/"+c+"/"+singK(norm(a))]:true};if(team()&&P[u].t>=0)up["sct/"+P[u].t]=SV.increment(n);await db.ref(`rooms/${code}`).update(up);
   upd({res:String(st.res).split(svB(u,k,a)).join(`<b>${esc(a)}</b> (+${n} ✓)`)})},
  contSend(){const st=room.st,i=$("#ans");if(!i||st.ph!=="round"||st.sub!=="write")return;const rid=RID(st);if(myFb===rid)return;const v=i.value.trim();if(!v)return;myFb=rid;i.value="";db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({a:v.slice(0,140),t:SV.TIMESTAMP});render()},
+ contMore(){const st=room.st;if(me.uid!==room.host||st.sub!=="write")return;const c=Math.min(27,(st.cut||CUT)+6);upd({sub:"play",cut:c,vr:(st.vr||0)+1,end:now()+6000+1200,tot:7200})},
+ musRep(){const st=room.st;if(me.uid!==room.host||st.g!=="musica"||st.ph!=="round")return;upd({rp:(st.rp||0)+1})},
  contMark(u){const st=room.st;if(me.uid!==room.host||st.sub!=="listen")return;db.ref(`rooms/${code}/st/okm/${u}`).set(st.okm&&st.okm[u]?null:true)},
  contScore(){if(me.uid!==room.host||room.st.sub!=="listen")return;contScore()},
  musTap(){musBlk=false;musSync(true);render()},
@@ -3626,6 +3628,7 @@ function contV(st,tv,it,hd){const rid=RID(st),H=me.uid===room.host&&role!=="tv";
  if(st.sub==="play")return h+`<div class="stage"><div class="eq${st.pz?" pz":""}"><i></i><i></i><i></i><i></i><i></i></div>${CLK}</div><p>¡Escuchad bien! En cuanto se corte, escribid cómo sigue.</p></div>`+(tv?score(true):"");
  if(st.sub==="write"){h+=`<div class="big" style="font-size:clamp(1.8rem,9vw,3.4rem);color:var(--bad)">✋ ¿CÓMO SIGUE?</div><div class="stage">${CLK}</div>`;
   if(tv){const n=Object.values(ans||{}).filter(v=>v&&v.a).length;return h+`<p class="muted">${n} ${n===1?"respuesta":"respuestas"}</p></div>`+score(true)}
+  if(H)h+=`<button style="padding:10px 14px;margin:4px 0 10px" data-a="contMore">▶ Seguir un poco (se ha cortado sin letra)</button>`;
   if(myFb===rid)return h+`<p style="color:var(--ok)">✓ Enviado. Esperando a los demás…</p></div>`;
   return h+`<form data-f="contSend" class="row"><input id="ans" type="text" autocomplete="off" placeholder="Escribe cómo sigue la letra…"><button class="pri">Enviar</button></form><div id="fb" class="muted"></div></div>`}
  const P=room.players||{},al=st.al||[],ok=st.okm||{};
@@ -3641,8 +3644,8 @@ async function contScore(){const st=room.st,it=item(st.g,st.p,st.r),P=room.playe
 let musBusy=false,musMine={},musAu=null,musBlk=false;
 function dzJ(path){return new Promise((ok,ko)=>{const cb="dz"+Date.now()+Math.floor(Math.random()*1e6),sc=document.createElement("script"),tm=setTimeout(()=>{cl();ko("t")},9000);function cl(){clearTimeout(tm);try{delete window[cb]}catch(x){window[cb]=undefined}sc.remove()}window[cb]=d=>{cl();ok(d)};sc.onerror=()=>{cl();ko("e")};sc.src="https://api.deezer.com/"+path+"&output=jsonp&callback="+cb;document.head.appendChild(sc)})}
 async function musFind(it){for(const q of [`artist:"${it.a}" track:"${it.q.replace(/[()".]/g," ")}"`,`${it.a} ${it.q}`]){try{const d=await dzJ("search?limit=8&q="+encodeURIComponent(q)),x=(d.data||[]).find(x=>x.preview);if(x)return{mp:x.preview,cov:x.album?.cover_medium||""}}catch(e){}}return null}
-async function musLoad(st){const G=st.g,TT=secs(G)*1000;for(let k=st.mk||0;k<4;k++){const it=itemI(G,(st.p*ROUNDS+st.r)+k*1009),f=await musFind(it);if(room.st?.sub!=="load"||RID(room.st)!==RID(st))return;
-  if(f)return upd(G==="sigue"?{it:JSON.parse(JSON.stringify(it)),itk:G+"|"+st.p+"|"+st.r+"|"+k,sub:"play",mp:f.mp,cov:f.cov,mk:k,end:now()+CUT*1000+1200,tot:CUT*1000+1200}:{it:JSON.parse(JSON.stringify(it)),itk:G+"|"+st.p+"|"+st.r+"|"+k,sub:null,mp:f.mp,cov:f.cov,mk:k,end:now()+TT+31500,tot:TT+31500})}
+async function musLoad(st){const G=st.g,TT=secs(G)*1000,CT=10+Math.floor(Math.random()*13);for(let k=st.mk||0;k<4;k++){const it=itemI(G,(st.p*ROUNDS+st.r)+k*1009),f=await musFind(it);if(room.st?.sub!=="load"||RID(room.st)!==RID(st))return;
+  if(f)return upd(G==="sigue"?{it:JSON.parse(JSON.stringify(it)),itk:G+"|"+st.p+"|"+st.r+"|"+k,sub:"play",mp:f.mp,cov:f.cov,mk:k,cut:CT,end:now()+CT*1000+1200,tot:CT*1000+1200}:{it:JSON.parse(JSON.stringify(it)),itk:G+"|"+st.p+"|"+st.r+"|"+k,sub:null,mp:f.mp,cov:f.cov,mk:k,end:now()+TT+31500,tot:TT+31500})}
  return upd({ph:"reveal",end:now()+8000,tot:8000,sub:null,res:"⚠️ No se ha podido cargar la canción (¿hay internet?). Pasamos a la siguiente."})}
 const musClean=x=>String(x).replace(/\(.*?\)|\[.*?\]/g," ").replace(/\b(feat|ft)\..*$/i,"").replace(/^the\s+/i,"").replace(/[!¡?¿.,'’&]/g," ");
 function lev(a,b){const d=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
@@ -3652,11 +3655,12 @@ const CUT=16;
 function musSync(force){const st=room.st;
  if(st&&st.g==="sigue"){const on=musPlayer()&&st.ph==="round"&&st.mp&&!st.pz&&sndOn()&&(st.sub==="play"||st.sub==="listen");
   if(!on){if(musAu&&!musAu.paused)musAu.pause();if(st.ph!=="round"&&musAu){musAu.src="";musAu=null}return}
-  if(!musAu||musAu.dataset.u!==st.mp){if(musAu)musAu.pause();musAu=new Audio(st.mp);musAu.dataset.u=st.mp;force=true;musAu.ontimeupdate=()=>{const S=room.st;if(S&&S.sub==="play"&&musAu.currentTime>=CUT)musAu.pause()}}
-  if(st.sub==="listen"&&musAu.currentTime<CUT-.5){try{musAu.currentTime=CUT-.3}catch(e){}}
-  if(st.sub==="play"&&musAu.currentTime>=CUT)return;
+  if(!musAu||musAu.dataset.u!==st.mp){if(musAu)musAu.pause();musAu=new Audio(st.mp);musAu.dataset.u=st.mp;force=true;musAu.ontimeupdate=()=>{const S=room.st;if(S&&S.g==="sigue"&&S.sub==="play"&&musAu.currentTime>=(S.cut||CUT))musAu.pause()}}
+  const C=st.cut||CUT;if(st.sub==="listen"&&musAu.currentTime<C-.5){try{musAu.currentTime=C-.3}catch(e){}}
+  if(st.sub==="play"&&musAu.currentTime>=C)return;
   if(musAu.paused||force)musAu.play().then(()=>{if(musBlk){musBlk=false;lastH="";render()}}).catch(()=>{if(!musBlk){musBlk=true;lastH="";render()}});return}
  const want=st&&musPlayer()&&st.g==="musica"&&st.ph==="round"&&st.mp&&!st.pz&&sndOn()?st.mp:null;
+ if(want&&musAu&&musAu.dataset.u===want&&(st.rp||0)!==(+musAu.dataset.rp||0)){musAu.dataset.rp=st.rp||0;try{musAu.currentTime=0}catch(e){}force=true}
  if(!want){if(musAu&&!musAu.paused)musAu.pause();if(st&&st.ph!=="round"&&musAu){musAu.src="";musAu=null}return}
  if(!musAu||musAu.dataset.u!==want){if(musAu)musAu.pause();musAu=new Audio(want);musAu.dataset.u=want;force=true}
  if(musAu.paused||force)musAu.play().then(()=>{if(musBlk){musBlk=false;lastH="";render()}}).catch(()=>{if(!musBlk){musBlk=true;lastH="";render()}})}
@@ -3664,6 +3668,7 @@ function musV(st,tv,it,hd){const rid=RID(st),m=musMine[rid]||{};let h=`<div clas
  if(st.sub==="load")return h+`<p class="muted">Buscando la canción…</p></div>`+(tv?score(true):"");
  h+=`<div class="stage"><div class="eq${st.pz?" pz":""}"><i></i><i></i><i></i><i></i><i></i></div>${CLK}</div>`;
  if(musPlayer()&&musBlk)h+=`<button class="pri" style="padding:18px;font-size:1.2em" data-a="musTap">🔊 Pulsa para que suene</button>`;
+ if(me.uid===room.host&&role!=="tv")h+=`<button style="padding:8px 14px;margin:4px 0" data-a="musRep">🔁 Repetir canción</button>`;
  if(tv){const n=Object.values(ans||{}).filter(v=>v&&v.ti).length;return h+`<p class="muted">${n} ${n===1?"ha acertado":"han acertado"} el título</p></div>`+score(true)}
  const F=musFld(m),NM={ti:"🎵 Título",ar:"🎤 Cantante",yr:"📅 Año"};
  h+=`<div class="row" style="justify-content:center">${["ti","ar","yr"].map(f=>{const done=f==="yr"?m.yt:m[f],good=f==="yr"?m.yr:m[f];return `<button data-a="musF" data-v="${f}" ${done?"disabled":""} style="flex:1;padding:12px 6px;${f===F?"outline:3px solid var(--accent);":""}${done?(good?"border:2px solid var(--ok);color:var(--ok)":"text-decoration:line-through;opacity:.6"):""}">${NM[f]}${done?(good?" ✓":" ✗"):""}</button>`}).join("")}</div>`;
