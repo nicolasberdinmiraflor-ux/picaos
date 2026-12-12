@@ -2778,7 +2778,7 @@ const TK=`¿Cuántas patas tiene un perro?|4|2|6|8
  while(TK.length<266){const a=1+Math.floor(gr()*10),b=1+Math.floor(gr()*10),su=gr()<.7,x=su?a:Math.max(a,b),y=su?b:Math.min(a,b),r=su?x+y:x-y,w=[r+1,r+2,r>0?r-1:r+3];TK.push([`¿Cuánto es ${x} ${su?"+":"−"} ${y}?`,String(r),...w.map(String)])}}
 {const mix=(a,sd)=>{const rn=R(sd);for(let i=a.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[a[i],a[j]]=[a[j],a[i]]}};mix(PAL,101);mix(CES,102);mix(CEN,103);mix(TB,104);mix(TQ,105);mix(TK,106);mix(CM,107);mix(WRD,117);mix(CUA,119);mix(MIM,123);mix(MUS,113);mix(SP,108);mix(PAISES,109)}
 const AH=PAL.filter(w=>norm(w).length>=5&&!/\s/.test(w));
-const COLS=[["ROJO","#ff3b3b"],["AZUL","#3b82ff"],["VERDE","#22c55e"],["AMARILLO","#facc15"],["MORADO","#a855f7"],["NARANJA","#fb923c"],["ROSA","#f472b6"],["BLANCO","#ffffff"],["GRIS","#9ca3af"],["MARRÓN","#b06a3b"],["CELESTE","#7dd3fc"]];
+const COLS=[["ROJO","#ff3b3b"],["AZUL","#3b82ff"],["VERDE","#22c55e"],["AMARILLO","#facc15"],["MORADO","#a855f7"],["NARANJA","#fb923c"],["ROSA","#f472b6"],["BLANCO","#ffffff"]];
 const cap=w=>String(w).charAt(0).toUpperCase()+String(w).slice(1);
 const sh=(a,rn)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rn()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 let me=null,role="",code="",room={},refs=[],busy=false,booted=false,ansRef=null,ansRid="",ans={},myFb="",myAns="",cfS={rid:""},hgS={rid:"",g:[],f:0,done:0},lwSel={rid:"",sel:[],found:[],msg:""},lastH="",lastNode=null,lastScr="",seen=new Set(),shownSc={},lastBeep="",prevKey="",lastSpoke="",actx=null,picSteal=false,cv=null,cx=null,drRef=null,drRid="",drawing=null,pc={c:"#111111",w:5},qsShown="",tickT=null;
@@ -2808,7 +2808,7 @@ function itemI(g,i){const rn=R(i*7919+g.length*104729);
   if(t===0)return{h:"¿De qué país es esta bandera?",img:"https://flagcdn.com/w320/"+iso.toLowerCase()+".png",q:"",a:pais};
   if(t===1)return{h:"¿Cuál es la capital de…?",q:pais.split("|")[0],a:capi};
   return{h:"¿De qué país es capital…?",q:capi.split("|")[0],a:pais}}
- if(g==="colores"){const C=COLS.length,w=Math.floor(rn()*C);let k=Math.floor(rn()*(C-1));if(k>=w)k++;const o=new Set([k,w]);while(o.size<4)o.add(Math.floor(rn()*C));const pn=rn()<.3;return{h:pn?"Pulsa lo que PONE (no el color)":"Pulsa el color de la TINTA",q:COLS[w][0],ink:COLS[k][1],a:(pn?COLS[w][0]:COLS[k][0]).toLowerCase(),opts:sh([...o].map(x=>COLS[x][0]),rn)}}
+ if(g==="colores"){const C=COLS.length,w=Math.floor(rn()*C);let k=Math.floor(rn()*(C-1));if(k>=w)k++;const o=new Set([k,w]);while(o.size<4)o.add(Math.floor(rn()*C));const pn=rn()<.3;return{h:pn?`<span style="background:var(--bad);color:#fff;padding:4px 12px;border-radius:10px">⚠️ Pulsa lo que PONE, no el color</span>`:"Pulsa el color de la TINTA",q:COLS[w][0],ink:COLS[k][1],a:(pn?COLS[w][0]:COLS[k][0]).toLowerCase(),opts:sh([...o].map(x=>COLS[x][0]),rn)}}
  if(g==="trivial"){const QQ=room.cfg?.fam?TK:TQ,ii=room.cfg?.fam?Math.floor(i/10)*5+i%10:i,e=QQ[room.cfg?.fam?ii%QQ.length:(ii*53)%QQ.length];return{h:"Trivial",q:e[0],a:e[1],opts:sh(e.slice(1,DIF()==="f"?4:5),rn),lg:1}}
  if(g==="colmena")return{h:"Escribe lo que crees que dirá la mayoría",q:CM[(i*59)%CM.length],a:"",lg:1};
  if(g==="impostor"){const w=PAL[(i*61+97)%PAL.length];return{q:w,a:w}}
@@ -2854,7 +2854,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612121843;
+const VER=2612122055;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
