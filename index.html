@@ -2101,7 +2101,7 @@ function itemI(g,i){const rn=R(i*7919+g.length*104729);
  if(g==="mimica"){const w=MIM[(i*71)%MIM.length];return{q:w,a:w,tb:[]}}
  if(g==="musica"){const x=MUS[i%MUS.length];return{q:x[1],a:x[0],y:x[2]}}
  if(g==="stop"){const LS="abcdefghijlmnoprstv",CT=["Nombre","Apellido","Animal","País o ciudad","Comida","Fruta o verdura","Color","Profesión","Cosa de casa","Deporte","Parte del cuerpo","Ropa","Objeto del colegio"],c=[];
-  while(c.length<5){const x=CT[Math.floor(rn()*CT.length)];if(!c.includes(x))c.push(x)}return{q:LS[Math.floor(rn()*LS.length)].toUpperCase(),a:"",cats:c}}
+  while(c.length<5){const x=CT[Math.floor(rn()*CT.length)];if(!c.includes(x))c.push(x)}const pm=sh([...LS],R(Math.floor(i/ROUNDS)*7919+13));return{q:pm[(i%ROUNDS)%LS.length].toUpperCase(),a:"",cats:c}}
  if(g==="letras"){const pk=W=>{let t=0;for(const k in W)t+=W[k];let x=rn()*t;for(const k in W){x-=W[k];if(x<=0)return k}return Object.keys(W)[0]};
   const VW={a:12,e:12,o:9,i:6,u:4},CW={s:7,r:7,n:7,d:5,l:6,c:5,t:5,m:4,p:3,b:2,g:2,v:1.5,y:1,h:1,f:1,z:1,j:.8,"ñ":.4,q:.35,x:.2,k:.1,w:.05},RARE="ñqxkw";
   const nv=3+Math.floor(rn()*3),L=[];for(let k=0;k<nv;k++)L.push(pk(VW));while(L.length<10){const c=pk(CW);if(RARE.includes(c)&&L.includes(c))continue;L.push(c)}
@@ -2133,7 +2133,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612121335;
+const VER=2612121439;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2248,7 +2248,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
  else if(K==="mus")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,mk:0});
- else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[norm(w0)],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
+ else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[...new Set([...(r>0&&st.used||[]),norm(w0)])],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
  else if(K==="imp"&&ONE()){const M=[];ps().forEach(p=>{const ns=(p.m||"").split(",").map(x=>x.trim()).filter(Boolean);(ns.length?ns:[p.n]).forEach(n=>M.push({n,t:p.t}))});const ix=sh([...M.keys()],Math.random),n=M.length>12?3:M.length>6?2:1,mi=ix.slice(0,n);
   Object.assign(o,{M,mi,ord:sh([...M.keys()],Math.random),ri:0,oi:0,vi:0,pv:null,sub:"pass",end:null,tot:null})}
  else if(K==="imp"){const l=sh(ps().filter(p=>onl(p.u)),Math.random),n=l.length>12?3:l.length>6?2:1,imp={};l.slice(0,n).forEach(p=>imp[p.u]=true);Object.assign(o,{imp,ord:sh(l.map(p=>p.u),Math.random),oi:0,sub:"talk",end:null,tot:null})}
