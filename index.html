@@ -2859,7 +2859,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612180716;
+const VER=2612182204;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -3668,6 +3668,7 @@ function tapV(st,tv,it,hd){const fg=st.fg||{},P=room.players||{},mine=fg[me.uid]
  return `<div id="tapz" data-rid="${RID(st)}" style="position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#000;touch-action:none;user-select:none;-webkit-user-select:none"></div>`}
 function tapTog(st){const off=(st.off||{})[me.uid],n=Object.keys(st.fg||{}).filter(u=>!(st.off||{})[u]).length;return `<p class="muted" style="margin-top:10px">En la mesa: <b>${n}</b> dispositivo${n===1?"":"s"}</p><button data-a="tapOff" style="padding:10px 14px">${off?"➕ Poner este dispositivo en la mesa":"➖ Este dispositivo NO va a la mesa"}</button>`}
 function tapOffFor(fg,n){const P=room.players||{},ks=sh(Object.keys(fg),Math.random).sort((a,b)=>(P[a]?.tb?1:0)-(P[b]?.tb?1:0)),off={};ks.slice(Math.max(0,n)).forEach(u=>off[u]=true);return Object.keys(off).length?off:null}
+function coinSnd(){if(!sndOn())return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="square";o.frequency.value=1319;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+.3)}catch(e){}}
 function tapPick(){const fg=room.st?.fg||{},ks=Object.keys(fg);return ks[Math.floor(Math.random()*ks.length)]}
 function tapCell(u){const f=(room.st?.fg||{})[u];return `<div class="tc" data-o="${esc(u)}" style="flex:1;display:flex;align-items:center;justify-content:center;background:${f?FCO[f[1]]:"#333"};border:3px solid #000;transition:transform .08s">${figSVG(f,"min(28vh,36vw)")}</div>`}
 function tapHalf(o){const n=Object.keys(room.st?.fg||{}).length;const ex=[].concat(o||[]);let a=tapPick(),g=0;if(n<=5)while(ex.includes(a)&&g++<20)a=tapPick();return `<div class="th" style="flex:1;display:flex">${tapCell(a)}</div>`}
@@ -3676,7 +3677,7 @@ function tapFlush(){const st=room.st;if(!st||!tapS.rid)return;const up={};for(co
 function tapSync(){const z=document.getElementById("tapz");
  if(!z){if(tapS.iv){clearInterval(tapS.iv);clearInterval(tapS.fl);tapFlush();tapS.iv=tapS.fl=null;tapS.rid=""}return}
  if(z.dataset.ok)return;z.dataset.ok=1;if(tapS.iv){clearInterval(tapS.iv);clearInterval(tapS.fl);tapFlush()}tapS.rid=z.dataset.rid;tapS.cnt={};z.innerHTML=tapHalf();z.insertAdjacentHTML("beforeend",tapHalf(z.querySelector(".tc")?.dataset.o));if(Math.min(innerWidth,innerHeight)>=600){z.classList.add("tab");z.insertAdjacentHTML("beforeend",tapHalf(tapOther()));z.insertAdjacentHTML("beforeend",tapHalf(tapOther()))}
- z.addEventListener("pointerdown",e=>{const c=e.target.closest(".tc");if(!c)return;e.preventDefault();const u=c.dataset.o;tapS.cnt[u]=(tapS.cnt[u]||0)+1;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
+ z.addEventListener("pointerdown",e=>{const c=e.target.closest(".tc");if(!c)return;e.preventDefault();const u=c.dataset.o;tapS.cnt[u]=(tapS.cnt[u]||0)+1;coinSnd();try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
   const h=c.closest(".th");c.style.transform="scale(.85)";setTimeout(()=>{if(h.isConnected){const t=document.createElement("div");t.innerHTML=tapHalf(tapOther(h));h.replaceWith(t.firstElementChild)}},70)});
  tapS.fl=setInterval(tapFlush,400);
  tapS.iv=setInterval(()=>{const hs=z.querySelectorAll(".th");if(hs.length){const h=hs[Math.floor(Math.random()*hs.length)],t=document.createElement("div");t.innerHTML=tapHalf(tapOther(h));h.replaceWith(t.firstElementChild)}},1800)}
