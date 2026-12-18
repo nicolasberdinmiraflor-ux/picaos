@@ -2859,7 +2859,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612180714;
+const VER=2612180715;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -3346,6 +3346,7 @@ function clocks(){const st=room.st;if(!st)return;tvFit();const rem=st.pz?st.rem:
  document.querySelectorAll(".clk").forEach(el=>{if(rem==null){el.hidden=true;return}el.hidden=false;const s=Math.max(0,Math.ceil(rem/1000));el.querySelector("b").textContent=st.pz?"⏸":s;el.style.setProperty("--p",Math.max(0,Math.min(1,rem/(st.tot||1))));el.classList.toggle("low",s<=5&&!st.pz)})}
 function render(){if(!code||!room.st||!room.cfg||!room.players)return;
  if(role==="tv"&&room.st.tvv!==VER&&room.st.ph)upd({tvv:VER});
+ if(role!=="tv"&&room.players[me.uid]){const tb=Math.min(screen.width||innerWidth,screen.height||innerHeight)>=600;if(!!room.players[me.uid].tb!==tb)db.ref(`rooms/${code}/players/${me.uid}/tb`).set(tb||null)}
  if(role!=="tv"&&me.uid===room.host){const up={};if((room.v||0)<VER)up.v=VER;for(const k in GAMES)if(room.cfg.games&&room.cfg.games[k]===undefined){up["cfg/games/"+k]=true;up["cfg/secs/"+k]=GAMES[k].secs;up["cfg/who/"+k]="all"}if(room.cfg.secs?.oculta===150)up["cfg/secs/oculta"]=120;if(Object.keys(up).length)db.ref("rooms/"+code).update(up)}
  if(role!=="tv"&&me.uid===room.host)for(const u in room.players){const o=room.players[u].rc;if(o){const up={[`players/${u}/rc`]:null};if(room.players[o]){up["players/"+o]=null;up["on/"+o]=null;up["sc/"+o]=null}db.ref("rooms/"+code).update(up)}}
  if(role!=="tv"&&!room.players[me.uid])return leave("Ya no estás en la sala.",1);
@@ -3666,7 +3667,7 @@ function tapV(st,tv,it,hd){const fg=st.fg||{},P=room.players||{},mine=fg[me.uid]
  if((st.off||{})[me.uid])return `<div class="box center">${hd}<h2>👆 ¡A tocar!</h2><p>Este dispositivo no está en la mesa: toca tu figura en los móviles de la mesa.</p><div class="stage">${CLK}</div></div>`;
  return `<div id="tapz" data-rid="${RID(st)}" style="position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;background:#000;touch-action:none;user-select:none;-webkit-user-select:none"></div>`}
 function tapTog(st){const off=(st.off||{})[me.uid],n=Object.keys(st.fg||{}).filter(u=>!(st.off||{})[u]).length;return `<p class="muted" style="margin-top:10px">En la mesa: <b>${n}</b> dispositivo${n===1?"":"s"}</p><button data-a="tapOff" style="padding:10px 14px">${off?"➕ Poner este dispositivo en la mesa":"➖ Este dispositivo NO va a la mesa"}</button>`}
-function tapOffFor(fg,n){const ks=sh(Object.keys(fg),Math.random),off={};ks.slice(Math.max(0,n)).forEach(u=>off[u]=true);return Object.keys(off).length?off:null}
+function tapOffFor(fg,n){const P=room.players||{},ks=sh(Object.keys(fg),Math.random).sort((a,b)=>(P[a]?.tb?1:0)-(P[b]?.tb?1:0)),off={};ks.slice(Math.max(0,n)).forEach(u=>off[u]=true);return Object.keys(off).length?off:null}
 function tapPick(){const fg=room.st?.fg||{},ks=Object.keys(fg);return ks[Math.floor(Math.random()*ks.length)]}
 function tapCell(u){const f=(room.st?.fg||{})[u];return `<div class="tc" data-o="${esc(u)}" style="flex:1;display:flex;align-items:center;justify-content:center;background:${f?FCO[f[1]]:"#333"};border:3px solid #000;transition:transform .08s">${figSVG(f,"min(28vh,36vw)")}</div>`}
 function tapHalf(o){const n=Object.keys(room.st?.fg||{}).length;const ex=[].concat(o||[]);let a=tapPick(),g=0;if(n<=5)while(ex.includes(a)&&g++<20)a=tapPick();return `<div class="th" style="flex:1;display:flex">${tapCell(a)}</div>`}
