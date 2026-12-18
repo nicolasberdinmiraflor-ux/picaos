@@ -2859,7 +2859,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612180715;
+const VER=2612180716;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2915,7 +2915,7 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
    if(G().k==="hang"){listenAns(st);const it=item(st.g,st.p,st.r),P=room.players||{},E=Object.entries(ans).filter(([u,v])=>v&&P[u]),ok=E.filter(([u,v])=>v.a&&okA(v.a,it)).sort((a,b)=>(a[1].t||0)-(b[1].t||0));if(ok.length)return run(()=>reveal({u:ok[0][0],t:P[ok[0][0]].t}));const on=ps().filter(p=>onl(p.u));if(on.length&&on.every(p=>(ans[p.u]||{}).x))run(()=>reveal(null));return}
    if(G().k==="num"){listenAns(st);if(t>=st.end)run(()=>scoreNum(st));return}
    if(G().k==="wrd"||G().k==="est"){listenAns(st);const on=ps().filter(p=>onl(p.u)),dn=u=>{const v=ans[u];return v&&(G().k==="est"?v.v!=null:(v.ok||(v.n||0)>=5))};if((st.end&&t>=st.end)||(on.length&&on.every(p=>dn(p.u))))run(()=>G().k==="wrd"?scoreWrd(st):scoreEst(st));return}
-   if(G().k==="tap"){if(st.sub==="mem"&&t>=st.end)return run(()=>upd({sub:"set",end:now()+5000,tot:5000}));if(st.sub==="set"&&t>=st.end){const T2=secs("figuras")*1000;return run(()=>upd({sub:"play",end:now()+T2,tot:T2}))}
+   if(G().k==="tap"){if(st.sub==="mem"&&t>=st.end)return run(()=>upd({sub:"set",end:now()+10000,tot:10000}));if(st.sub==="set"&&t>=st.end){const T2=secs("figuras")*1000;return run(()=>upd({sub:"play",end:now()+T2,tot:T2}))}
     if(st.sub==="play"){listenAns(st);if(t>=st.end+1500)run(()=>scoreTap(st))}return}
    if(G().k==="cont"){if(st.sub==="load"){if(!musBusy){musBusy=true;musLoad(st).finally(()=>musBusy=false)}return}
     if(st.sub==="play"&&st.end&&t>=st.end)return run(()=>upd({sub:"write",end:now()+secs("sigue")*1000,tot:secs("sigue")*1000}));
