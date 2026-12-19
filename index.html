@@ -74,7 +74,7 @@ body.tv .lt{font-size:8rem}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9}
 .conf i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-.emo button{font-size:1.5em;padding:6px 8px;background:var(--bg)}
+.emo{max-height:34vh;overflow-y:auto;gap:4px;justify-content:center}.emo button{font-size:1.5em;padding:6px 8px;background:var(--bg)}
 @media (prefers-reduced-motion:reduce){.pod .bar,.pod .nm{animation:none}.conf{display:none}}
 /* ---- fondo animado ---- */
 body{--g1:#5b3fb0;--g2:#ffcf3f33}
@@ -218,7 +218,7 @@ const GAMES={
  canta:{n:"Canta la palabra",k:"turn",secs:35,rules:"Al que le toca ve la palabra 5 segundos (en español, inglés o los dos).|Pulsa ¡Empezar a cantar! y tiene que cantar una canción que la lleve antes de que acabe el tiempo.|El anfitrión decide si vale (+1) y puede comprobarla en Spotify, Musixmatch o Genius.|Si falla, ¡rebote!: cualquier otro jugador (o equipo rival) pulsa «La canto yo» y si la canta se lleva el punto. El turno sigue su orden normal."}
 };
 const TEAMS=[["Rojo","#ff5d73"],["Azul","#4da3ff"],["Verde","#3fdc8f"],["Amarillo","#ffcf3f"]];
-const EMO=["😀","😎","🤠","🥳","🤓","😺","🐶","🦊","🐼","🐸","🦁","🐵","🐯","🐷","🐙","🦄","🐝","🍕","🌮","🍩","⚽","🎸","🚀","👑"];
+const EMO=["😀", "😎", "🤠", "🥳", "🤓", "😺", "😂", "🤪", "😜", "😇", "🥸", "🤡", "👻", "💀", "👽", "🤖", "🎃", "😈", "🤯", "🥶", "🤑", "😴", "🙃", "🫠", "🐉", "🐲", "🥋", "💥", "⚡", "🔥", "☁️", "👊", "🟠", "⭐", "🌟", "💫", "🐒", "🦸", "🦹", "🥷", "🧙", "🧛", "🧟", "🧞", "🧚", "🧜‍♀️", "🧜‍♂️", "👸", "🤴", "🏰", "🪄", "🐭", "🦆", "🐘", "🐠", "❄️", "🍎", "🧸", "🐶", "🐱", "🦊", "🐼", "🐸", "🦁", "🐵", "🐯", "🐷", "🐙", "🦄", "🐝", "🐨", "🐻", "🐰", "🐮", "🐔", "🐧", "🦉", "🦅", "🦖", "🦕", "🐊", "🐢", "🦈", "🐬", "🐳", "🦀", "🦋", "🐞", "🦒", "🦓", "🦘", "🦥", "🦔", "🐺", "🍕", "🌮", "🍔", "🍟", "🌭", "🍩", "🍪", "🎂", "🍦", "🍓", "🍉", "🍌", "🍍", "🥑", "🌶️", "🍿", "🥨", "🍣", "🥐", "🧀", "🍺", "🍷", "🧃", "☕", "⚽", "🏀", "🏈", "⚾", "🎾", "🏐", "🏓", "🥊", "⛳", "🏆", "🥇", "🎯", "🎳", "🛹", "🏄", "🚴", "🏂", "♟️", "🎮", "🎲", "🧩", "🎸", "🎤", "🎧", "🥁", "🎺", "🎷", "🎻", "🎹", "🎬", "🎨", "📸", "🎭", "🪩", "🚀", "🛸", "🚗", "🏎️", "🚓", "🚒", "🚜", "🏍️", "🚁", "✈️", "⛵", "🚂", "👑", "💎", "💰", "🎩", "🕶️", "👟", "🧢", "🎁", "🎈", "🪅", "🧨", "💣", "🗡️", "🛡️", "🏹", "🔮", "🧲", "💡", "📚", "✏️", "🌈", "🌞", "🌙", "🪐", "🌍", "🌵", "🌴", "🌻", "🌹", "🍀", "🍄", "🌊", "🌋", "❤️", "💜", "💚", "💙", "🖤", "☮️", "☯️", "🏴‍☠️", "🇪🇸"];
 const ROUNDS=10,RDEF=5,PARTIDAS=50,MAXP=20,THINK=5000;
 
 let NOCFG=!FB.apiKey,auth,db,SV,off=0;
@@ -2863,7 +2863,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612191528;
+const VER=2612191543;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
