@@ -50,6 +50,7 @@ body.tv .mban{font-size:1.3em}
 .ctrl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 6px}
 .ctrl button{padding:6px 10px;font-size:.85em}
 #qr{background:#fff;padding:10px;border-radius:12px;align-self:center}#qr img,#qr canvas{display:block}
+.mapillary-viewer,.mapillary-interactive{text-align:left!important}.mapillary-canvas{left:0!important;top:0!important}
 a{color:var(--accent)}
 .logo{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0 10px;background:radial-gradient(ellipse 80% 70% at 50% 0%,#4b3590 0%,transparent 70%)}
 .lt{font-family:Bungee,"Arial Black",Impact,sans-serif;font-size:clamp(3rem,16vw,4.6rem);line-height:1;color:var(--accent);text-shadow:0 0 30px #ffcf3f66}
@@ -2862,7 +2863,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612191526;
+const VER=2612191528;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
