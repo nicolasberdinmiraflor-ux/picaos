@@ -2862,7 +2862,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612191212;
+const VER=2612191216;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -3115,6 +3115,8 @@ const A={
  tapOff(){const st=room.st;if(st.g!=="figuras"||st.ph!=="round")return;db.ref(`rooms/${code}/st/off/${me.uid}`).set((st.off||{})[me.uid]?null:true)},
  contMark(u){const st=room.st;if(me.uid!==room.host||st.sub!=="listen")return;db.ref(`rooms/${code}/st/okm/${u}`).set(st.okm&&st.okm[u]?null:true)},
  contScore(){if(me.uid!==room.host||room.st.sub!=="listen")return;contScore()},
+ geoOpen(){const w=$("#gmapw");if(w){w.style.display="flex";setTimeout(()=>{try{geoMap&&geoMap.invalidateSize()}catch(e){}},80)}},
+ geoClose(){const w=$("#gmapw");if(w)w.style.display="none"},
  geoSend(){const st=room.st;if(st.ph!=="round"||st.sub)return;const rid=RID(st);if(myFb===rid)return;if(!geoP||geoP.rid!==rid){const f=$("#fb");if(f)f.textContent="Toca primero en el mapa dónde crees que es";return}
   myFb=rid;db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({la:geoP.la,lo:geoP.lo,t:SV.TIMESTAMP});lastH="";render()},
  musTap(){musBlk=false;musSync(true);render()},
@@ -3695,7 +3697,7 @@ async function scoreTap(st){const P=room.players||{},T=team(),fg=st.fg||{},c=ans
  const res="Toques de cada uno"+rowsH(l.map(([u,n])=>({l:`<span style="display:inline-block;vertical-align:middle;width:28px;height:28px;border-radius:6px;background:${FCO[fg[u][1]]};margin-right:6px">${figSVG(fg[u],"22px")}</span>`+esc(P[u].n),c:pts[u]?"+"+pts[u]:"0",s:n+" toques",w:!!pts[u]})));
  return upd({ph:"reveal",end:now()+10000,tot:10000,pz:false,win:null,sub:null,res})}
 const MLY="MLY|28042394088792235|a49ea28faa3f0ff0c607d7062fce3e95";
-let geoLib=null,geoP=null,geoM=null;
+let geoLib=null,geoP=null,geoM=null,geoMap=null;
 function geoLibs(){if(geoLib)return geoLib;const css=h=>{const l=document.createElement("link");l.rel="stylesheet";l.href=h;document.head.appendChild(l)},js=h=>new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=h;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
  css("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");css("https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css");
  geoLib=Promise.all([js("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"),js("https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js").catch(()=>null)]).catch(e=>{geoLib=null;throw e});return geoLib}
@@ -3708,15 +3710,16 @@ async function geoLoad(st){for(let k=0;k<6;k++){const it=itemI("donde",(st.p*ROU
  return upd({ph:"reveal",end:now()+8000,tot:8000,sub:null,res:"⚠️ No se ha podido cargar la foto (¿hay internet?). Pasamos a la siguiente."})}
 function geoV(st,tv,it,hd){const rid=RID(st);let h=`<div class="box center">${hd}<h2>🌍 ¿Dónde estoy?</h2>`;
  if(st.sub==="load")return h+`<p class="muted">Buscando un lugar…</p></div>`+(tv?score(true):"");
- const ph=`<div id="mly" data-g="${esc(st.gid||"")}" data-t="${esc(st.gth||"")}" style="height:${tv?"62vh":"36vh"};border-radius:12px;overflow:hidden;background:#000;position:relative"></div>`;
+ const ph=`<p class="muted" style="margin:0 0 6px">Arrastra para mirar alrededor y toca las flechas para avanzar</p><div id="mly" data-g="${esc(st.gid||"")}" data-t="${esc(st.gth||"")}" style="height:${tv?"62vh":"36vh"};border-radius:12px;overflow:hidden;background:#000;position:relative"></div>`;
  if(tv){const n=Object.values(ans||{}).filter(v=>v&&v.la!=null).length;return h+ph+`<div class="stage">${CLK}</div><p class="muted">${n} ${n===1?"respuesta":"respuestas"}</p></div>`}
  if(myFb===rid)return h+ph+`<div class="stage">${CLK}</div><p style="color:var(--ok)">✓ Enviado. Esperando a los demás…</p></div>`;
- return h+(room.tv?`<p class="muted">Mira la foto en la tele 📺</p>`:ph)+`<div id="gmap" data-rid="${rid}" style="height:${room.tv?"52vh":"34vh"};border-radius:12px;margin-top:8px"></div><div class="row" style="align-items:center;justify-content:center;margin-top:8px"><div class="stage" style="transform:scale(.7)">${CLK}</div><button class="pri" style="padding:14px 22px;font-size:1.1em" data-a="geoSend">📍 Enviar</button></div><div id="fb" class="muted"></div></div>`}
+ return h+ph.replace(tv?"62vh":"36vh","62vh")+`<div class="row" style="align-items:center;justify-content:center;margin-top:8px"><div class="stage" style="transform:scale(.7)">${CLK}</div><button class="pri" style="padding:16px 26px;font-size:1.2em" data-a="geoOpen">🗺 Adivinar</button></div>
+ <div id="gmapw" style="display:none;position:fixed;inset:0;z-index:60;background:var(--bg);flex-direction:column;padding:8px;gap:8px"><div id="gmap" data-rid="${rid}" style="flex:1;border-radius:12px"></div><div id="fb" class="muted" style="text-align:center"></div><div class="row" style="justify-content:center"><button style="padding:14px 18px" data-a="geoClose">📷 Volver a la foto</button><button class="pri" style="padding:14px 22px;font-size:1.1em" data-a="geoSend">📍 Enviar</button></div></div></div>`}
 function geoSync(){const m=document.getElementById("mly");
  if(m&&!m.dataset.ok){m.dataset.ok=1;const img=()=>{m.innerHTML=m.dataset.t?`<img src="${m.dataset.t}" alt="" style="width:100%;height:100%;object-fit:cover">`:""};
   geoLibs().then(()=>{if(!m.isConnected)return;if(window.mapillary&&m.dataset.g){try{new mapillary.Viewer({accessToken:MLY,container:m,imageId:m.dataset.g,component:{cover:false}})}catch(e){img()}}else img()}).catch(img)}
  const g=document.getElementById("gmap");
- if(g&&!g.dataset.ok){g.dataset.ok=1;geoM=null;geoLibs().then(()=>{if(!g.isConnected)return;const map=L.map(g,{worldCopyJump:true,zoomControl:true}).setView([38,0],2);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
+ if(g&&!g.dataset.ok){g.dataset.ok=1;geoM=null;geoLibs().then(()=>{if(!g.isConnected)return;const map=L.map(g,{worldCopyJump:true,zoomControl:true}).setView([38,0],2);geoMap=map;L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
   if(geoP&&geoP.rid===g.dataset.rid)geoM=L.marker([geoP.la,geoP.lo]).addTo(map);
   map.on("click",e=>{const ll=e.latlng.wrap();geoP={rid:g.dataset.rid,la:ll.lat,lo:ll.lng};if(geoM)geoM.setLatLng(e.latlng);else geoM=L.marker(e.latlng).addTo(map);const f=$("#fb");if(f)f.textContent=""});setTimeout(()=>map.invalidateSize(),250)})}
  const r=document.getElementById("rmap"),st=room.st;
