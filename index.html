@@ -2863,7 +2863,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612191738;
+const VER=2612191818;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2903,7 +2903,7 @@ function enter(c){code=c;if(role==="tv")document.body.classList.add("tv");else{r
 function leave(t,re){const c=code;refs.forEach(r=>r.off());refs=[];if(ansRef)ansRef.off();ansRid="";localStorage.removeItem("sala");code="";room={};lastH="";msg(`<p>${esc(t)}</p>${re&&c?`<button class="pri" data-a="rejoin" data-v="${esc(c)}">Volver a entrar</button>`:""}<button ${re?"":`class="pri"`} data-a="home">Volver al inicio</button>`)}
 
 // ---------- Árbitro ----------
-function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&room.st.ph==="round"&&team()){const k=now()>room.st.end-(room.st.tot||0)/3;if(k!==picSteal){picSteal=k;render()}}if(busy||!me||arb()!==me.uid)return;
+function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&room.st.ph==="round"&&team()){const k=now()>room.st.end-(room.st.tot||0)/3;if(k!==picSteal){picSteal=k;render()}}if(busy||!me)return;if(arb()!==me.uid){const a=arb(),st0=room.st,on=room.on||{},b=[room.host,...ps().map(p=>p.u)].find(u=>u&&u!==a&&on[u]);if(!(st0.end&&!st0.pz&&now()>st0.end+6000&&b===me.uid))return}
  const st=room.st,t=now(),run=f=>{busy=true;Promise.resolve().then(f).catch(e=>console.error(e)).finally(()=>busy=false)};
  switch(st.ph){
   case"start":return run(nextGame);
@@ -3719,7 +3719,7 @@ function geoV(st,tv,it,hd){const rid=RID(st);let h=`<div class="box center">${hd
 function gdb(t){const d=document.getElementById("gdbg");if(d)d.textContent+=" · "+t}
 function geoSync(){const m=document.getElementById("mly");
  if(m&&!m.dataset.ok){m.dataset.ok=1;m.innerHTML=(m.dataset.t?`<img src="${m.dataset.t}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1" onload="gdb('foto ok')" onerror="gdb('foto error');this.outerHTML='<p style=&quot;color:#fff;padding:20px&quot;>⚠️ No carga la foto</p>'">`:`<p style="color:#fff;padding:20px">⚠️ Sin foto</p>`)+`<div class="mlyv" style="position:absolute;inset:0;text-align:left;visibility:hidden;z-index:2"></div>`;gdb(m.dataset.t?"foto cargando":"sin foto");
-  const vc=m.querySelector(".mlyv");geoLibs().then(()=>{if(!m.isConnected||!window.mapillary||!m.dataset.g)return;try{const v=new mapillary.Viewer({accessToken:MLY,container:vc,imageId:m.dataset.g,component:{cover:false}});gdb("visor cargando");const rz=()=>{try{v.resize()}catch(e){}};try{new ResizeObserver(rz).observe(m)}catch(e){}v.on("image",()=>{vc.style.visibility="visible";rz();[100,400,1200].forEach(t=>setTimeout(rz,t))});}catch(e){gdb("visor error: "+e.message);vc.remove()}}).catch(()=>gdb("librerías error"))}
+  const vc=m.querySelector(".mlyv");geoLibs().then(()=>{if(!m.isConnected||!window.mapillary||!m.dataset.g||role==="tv")return;try{const v=new mapillary.Viewer({accessToken:MLY,container:vc,imageId:m.dataset.g,component:{cover:false}});gdb("visor cargando");const rz=()=>{try{v.resize()}catch(e){}};try{new ResizeObserver(rz).observe(m)}catch(e){}v.on("image",()=>{vc.style.visibility="visible";rz();[100,400,1200].forEach(t=>setTimeout(rz,t))});}catch(e){gdb("visor error: "+e.message);vc.remove()}}).catch(()=>gdb("librerías error"))}
  const g=document.getElementById("gmap");
  if(g&&!g.dataset.ok){g.dataset.ok=1;geoM=null;geoLibs().then(()=>{if(!g.isConnected)return;const map=L.map(g,{worldCopyJump:true,zoomControl:true}).setView([38,0],2);geoMap=map;L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(map);
   if(geoP&&geoP.rid===g.dataset.rid)geoM=L.marker([geoP.la,geoP.lo]).addTo(map);
