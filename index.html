@@ -2990,7 +2990,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
  else if(K==="tap"){const pl=sh(ps().filter(p=>onl(p.u)).map(p=>p.u),Math.random),S=sh([...FSH.keys()],Math.random),C=sh([...FCO.keys()],Math.random),fg={};pl.forEach((u,k)=>fg[u]=[S[k%S.length],C[(k+Math.floor(k/S.length))%C.length]]);Object.assign(o,st.nm?{sub:"mem",fg,nm:st.nm,off:tapOffFor(fg,st.nm),end:t+9000,tot:9000}:{sub:"cfg",fg,off:null,end:null,tot:null})}
- else if(K==="sim"){const L=4,t0=t+3600;Object.assign(o,{sub:"show",sq:Array.from({length:60},()=>Math.floor(Math.random()*4)).join(""),L,t0,out:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u),end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-t})}
+ else if(K==="sim"){const L=4,t0=t+3000;Object.assign(o,{sub:"show",sq:Array.from({length:60},()=>Math.floor(Math.random()*4)).join(""),L,t0,out:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u),end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-t})}
  else if(K==="geo")Object.assign(o,{end:null,tot:null,sub:"load",g15:null,ges:null,gid:null,gth:null,gl:null,gs:null,mk:0});
  else if(K==="mus"||K==="cont")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,ars:null,mk:0,al:null,okm:null,cut:null,rp:null});
  else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[...new Set([...(r>0&&st.used||[]),norm(w0)])],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
@@ -3710,7 +3710,7 @@ function simTone(k,d){if(!sndOn())return;try{actx=actx||new(window.AudioContext|
 async function simNext(st,al){const out={...(st.out||{})},ok=[],a=ans||{};
  al.forEach(u=>{if(a[u]&&a[u].L===st.L&&a[u].ok)ok.push(u);else out[u]=st.L-1});
  const solo=(st.pl||[]).length<=1;
- if(ok.length&&!(ok.length===1&&!solo)&&st.L<60){const L=st.L+1,t0=now()+3200;return upd({sub:"show",L,t0,out,end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-now()})}
+ if(ok.length&&!(ok.length===1&&!solo)&&st.L<60){const L=st.L+1,t0=now()+3000;return upd({sub:"show",L,t0,out,end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-now()})}
  ok.forEach(u=>out[u]=st.L);
  const P=room.players||{},T=team(),E=Object.entries(out).filter(([u])=>P[u]).sort((a,b)=>b[1]-a[1]),vals=[...new Set(E.map(x=>x[1]))],pts={};
  E.forEach(([u,v])=>{const k=vals.indexOf(v);if(k<3&&v>0)pts[u]=3-k});
