@@ -211,7 +211,7 @@ const GAMES={
  cuanto:{n:"¿Cuánto?",k:"est",secs:35,rules:"Sale una pregunta con un número: habitantes, alturas, distancias, años, récords…|Escribe tu cifra (número entero, sin decimales). Solo se puede mandar una vez.|Si la clavas exacta: +3. Si nadie la clava, el que más se acerque (por arriba o por abajo): +1. Si hay empate, puntúan todos."},
  mimica:{n:"Mímica",k:"tabu",secs:60,rules:"Por turnos, a uno le toca hacer la mímica: mantiene pulsado el botón para ver lo que tiene que representar y al soltar se oculta y empieza la cuenta atrás (60 s).|Sin hablar ni hacer sonidos, solo con gestos.|Los demás ESCRIBEN la respuesta en su móvil (vale sin tildes y en plural). Por equipos, solo adivina su equipo.|Punto para el que acierta y para el que hace la mímica (o para su equipo)."},
  sigue:{n:"¿Cómo sigue?",k:"cont",secs:30,rules:"Suena un trozo de una canción en español (en la tele, o en el móvil del anfitrión) y de repente se corta.|Escribe en tu móvil cómo sigue la letra. Solo una respuesta, y cuenta quién la manda antes.|Si se corta en una parte sin letra, el anfitrión puede pulsar «Seguir un poco» y se corta un poco más adelante.|Luego la canción continúa y todos oyen cómo seguía de verdad.|El anfitrión marca las respuestas correctas: el primero en acertar gana +2 y los demás que acierten +1."},
- simon:{n:"Repite la melodía",k:"sim",secs:10,rules:"Cada uno ve 4 botones de colores en su móvil.|Suena una melodía de 4 notas en la tele (o en el móvil del anfitrión) y los botones se iluminan.|Después, todos a la vez la repetís tocando los colores en el mismo orden. Tu móvil no suena, solo vibra.|Si aciertas sigues, y la siguiente tiene una nota más. Si fallas o se acaba el tiempo, quedas fuera.|El último en pie gana: +3. Segundo +2, tercero +1."},
+ simon:{n:"Repite la melodía",k:"sim",secs:10,rules:"Cada uno ve 4 botones de colores en su móvil.|Suena una melodía de 4 notas en la tele (o en el móvil del anfitrión) y los botones se iluminan.|Después, todos a la vez la repetís tocando los colores en el mismo orden. Tu móvil no suena, solo vibra.|Si aciertas sigues, y la siguiente tiene una nota más. Si fallas, o tardas más de 3 segundos entre nota y nota, quedas fuera.|El último en pie gana: +3. Segundo +2, tercero +1."},
  figuras:{n:"Toca tu figura",k:"tap",secs:30,rules:"Al empezar, cada uno ve en SU móvil una figura con un color de fondo: ¡memorízala!|Después se ponen todos los móviles juntos en la mesa (en círculo y alguno en medio).|Durante 30 segundos cada móvil se parte en dos y van saliendo figuras de todos al azar. Toca TU figura todas las veces que puedas: cada toque suma y sale otra.|Si tocas la figura de otro, ¡le sumas el punto a él! Solo se puede usar una mano.|Cada móvil tiene siempre 2 figuras (una arriba y otra abajo). Con 5 jugadores o menos nunca salen dos iguales en el mismo móvil; con más de 5 sí puede repetirse la misma figura, incluso en el mismo móvil.|Antes de empezar, el anfitrión elige cuántos móviles van a la mesa (por si alguien juega con tablet). Los que no van a la mesa juegan tocando los móviles de los demás. Las tablets que van a la mesa muestran 4 figuras.|Al final: 1º +3, 2º +2, 3º +1."},
  donde:{n:"¿Dónde estoy?",k:"geo",secs:100,rules:"Sale una foto a pie de calle de algún lugar de España o del mundo (en algunas puedes moverte por la calle).|En tu móvil toca en el mapa dónde crees que es (puedes ampliar y mover con los dedos) (vale donde toques, y puedes cambiarlo). Cuando alguien marca, quedan 15 segundos para todos.|Puntos según lo cerca que estés: a menos de 10 km +5, 50 km +4, 200 km +3, 750 km +2, 2000 km +1. El más cercano de todos: +1 más.|Al final se ve en el mapa el sitio real y dónde puso cada uno."},
  pictionary:{n:"Pictionary",k:"pic",secs:85,rules:"Uno dibuja la palabra en su móvil (colores, goma, fino o grueso, borrar) y los demás ven el dibujo en directo.|Los demás escriben qué es; la pista muestra cuántas letras tiene.|Acertar da +1 al que adivina y +1 al que dibuja.|Por equipos: adivina su equipo y en el último tercio del tiempo los rivales pueden robar el punto."},
@@ -2864,7 +2864,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612201052;
+const VER=2612201054;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2922,7 +2922,7 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
    if(G().k==="wrd"||G().k==="est"){listenAns(st);const on=ps().filter(p=>onl(p.u)),dn=u=>{const v=ans[u];return v&&(G().k==="est"?v.v!=null:(v.ok||(v.n||0)>=5))};if((st.end&&t>=st.end)||(on.length&&on.every(p=>dn(p.u))))run(()=>G().k==="wrd"?scoreWrd(st):scoreEst(st));return}
    if(G().k==="sim"){if(st.sub==="show"){if(t>=st.end){const T=st.L*1100+3500;run(()=>upd({sub:"rep",end:now()+T,tot:T}))}return}
     listenAns(st);const out=st.out||{},al=(st.pl||[]).filter(u=>out[u]==null&&room.players?.[u]),dn=u=>ans[u]&&ans[u].L===st.L;
-    const nf=al.filter(u=>dn(u)&&!ans[u].ok);if(nf.length&&!(t>=st.end||al.every(dn))){const o2={...out};nf.forEach(u=>o2[u]=st.L-1);return run(()=>upd({out:o2}))}
+    const pend=al.filter(u=>!dn(u));if(al.length>1&&pend.length===1&&!st.lst){return run(()=>upd({lst:1,end:Math.min(st.end,now()+5000)}))}const nf=al.filter(u=>dn(u)&&!ans[u].ok);if(nf.length&&!(t>=st.end||al.every(dn))){const o2={...out};nf.forEach(u=>o2[u]=st.L-1);return run(()=>upd({out:o2}))}
     if(t>=st.end||al.every(dn))run(()=>simNext(st,al));return}
    if(G().k==="geo"){if(st.sub==="load"){if(!musBusy){musBusy=true;geoLoad(st).finally(()=>musBusy=false)}return}listenAns(st);if(!st.g15&&Object.values(ans||{}).some(v=>v&&v.la!=null)){upd({g15:1,end:Math.min(st.end||1e15,now()+15000)});return}if(st.end&&t>=st.end)run(()=>scoreGeo(st));return}
    if(G().k==="tap"){if(st.sub==="mem"&&t>=st.end)return run(()=>upd({sub:"set",end:now()+10000,tot:10000}));if(st.sub==="set"&&t>=st.end){const T2=secs("figuras")*1000;return run(()=>upd({sub:"play",end:now()+T2,tot:T2}))}
@@ -3711,7 +3711,7 @@ function simTone(k,d){if(!sndOn())return;try{actx=actx||new(window.AudioContext|
 async function simNext(st,al){const out={...(st.out||{})},ok=[],a=ans||{};
  al.forEach(u=>{if(a[u]&&a[u].L===st.L&&a[u].ok)ok.push(u);else out[u]=st.L-1});
  const solo=(st.pl||[]).length<=1;
- if(ok.length&&!(ok.length===1&&!solo)&&st.L<60){const L=st.L+1,t0=now()+1500;return upd({sub:"show",L,t0,out,end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-now()})}
+ if(ok.length&&!(ok.length===1&&!solo)&&st.L<60){const L=st.L+1,t0=now()+1500;return upd({sub:"show",lst:null,L,t0,out,end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-now()})}
  ok.forEach(u=>out[u]=st.L);
  const P=room.players||{},T=team(),E=Object.entries(out).filter(([u])=>P[u]).sort((a,b)=>b[1]-a[1]),vals=[...new Set(E.map(x=>x[1]))],pts={};
  E.forEach(([u,v])=>{const k=vals.indexOf(v);if(k<3&&v>0)pts[u]=3-k});
@@ -3726,19 +3726,21 @@ function simV(st,tv,hd){const rid=RID(st),P=room.players||{},out=st.out||{},L=st
  const iOut=out[me.uid]!=null||!(st.pl||[]).includes(me.uid);
  if(iOut)return h+`<p>${out[me.uid]!=null?"❌ Has llegado a <b>"+out[me.uid]+" notas</b>":"Esta ronda la ves desde fuera"}</p>${list()}</div>`;
  if(st.sub==="rep"&&simS.rid===rid&&simS.L===L&&simS.res)return h+(simS.res==="ok"?`<p style="font-size:2em;color:var(--ok)">✓ ¡Bien!</p><p class="muted">Siguiente: ${L+1} notas. Esperando a los demás…</p>`:`<p style="font-size:2em">❌ ¡Fallaste!</p><p class="muted">Has llegado a ${L-1} notas</p>`)+list()+`</div>`;
- return h+`<p style="font-size:1.2em">${st.sub==="show"?"Escucha… <b>"+L+" notas</b>":"¡Tu turno! Repite"}</p><div ${meta} id="simw">${simPads(false)}</div><div id="simpr" class="muted" style="font-size:1.1em">${st.sub==="rep"?"0 / "+L:""}</div><div class="stage">${st.sub==="rep"?CLK:""}</div></div>`}
+ return h+`<p style="font-size:1.2em">${st.sub==="show"?"Escucha… <b>"+L+" notas</b>":"¡Tu turno! Repite"}</p><div ${meta} id="simw">${simPads(false)}</div><div style="height:8px;max-width:92vw;margin:0 auto 6px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden"><div id="simtb" style="height:100%;width:100%;background:var(--accent)"></div></div><div id="simpr" class="muted" style="font-size:1.1em">${st.sub==="rep"?"0 / "+L:""}</div><div class="stage">${st.sub==="rep"?CLK:""}</div></div>`}
 function simLit(w,k,on){const e=w.querySelector(`[data-sp="${k}"]`);if(e){e.style.opacity=on?1:.3;e.style.transform=on?"scale(1.04)":""}}
 function simSync(){const w=document.getElementById("simw");if(simRaf&&(!w||w.dataset.m!=="show")){cancelAnimationFrame(simRaf);simRaf=0}if(!w||w.dataset.ok)return;w.dataset.ok=1;
  const sq=w.dataset.sq,L=+w.dataset.len,t0=+w.dataset.t0,d=simD(L),rid=w.dataset.rid;
  if(w.dataset.m==="show"){simLast=-1;if(simRaf)cancelAnimationFrame(simRaf);const loop=()=>{if(!w.isConnected){simRaf=0;return}const x=now()-t0;const i=Math.floor(x/d),on=x>=0&&i<L&&(x-i*d)<d*.72;
    for(let k=0;k<4;k++)simLit(w,k,on&&+sq[i]===k);
    if(on&&i!==simLast){simLast=i;if(musPlayer())simTone(+sq[i],d*.72)}simRaf=requestAnimationFrame(loop)};simRaf=requestAnimationFrame(loop);return}
- if(simS.rid!==rid||simS.L!==L)simS={rid,L,k:0,res:null};
+ if(simS.rid!==rid||simS.L!==L)simS={rid,L,k:0,res:null,lt:now()};
+ const LIM=3000,fin=()=>{db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({L,ok:simS.res==="ok",t:SV.TIMESTAMP});setTimeout(()=>{lastH="";render()},250)};
+ clearInterval(simS.iv);simS.iv=setInterval(()=>{if(!w.isConnected||simS.res){clearInterval(simS.iv);return}const r=1-(now()-simS.lt)/LIM,b=document.getElementById("simtb");if(b){b.style.width=Math.max(0,r*100)+"%";b.style.background=r<.35?"#ef4444":""}if(r<=0){simS.res="x";try{navigator.vibrate&&navigator.vibrate([80,60,160])}catch(x){}clearInterval(simS.iv);fin()}},100);
  w.querySelectorAll("[data-sp]").forEach(e=>{e.style.opacity=.85;e.addEventListener("pointerdown",ev=>{ev.preventDefault();if(simS.res||simS.rid!==rid||simS.L!==L)return;const k=+e.dataset.sp;
   e.style.opacity=1;e.style.transform="scale(.94)";setTimeout(()=>{e.style.opacity=.85;e.style.transform=""},160);try{navigator.vibrate&&navigator.vibrate(35)}catch(x){}
-  if(+sq[simS.k]!==k){simS.res="x";try{navigator.vibrate&&navigator.vibrate([80,60,160])}catch(x){}}else if(++simS.k>=L)simS.res="ok";
+  simS.lt=now();if(+sq[simS.k]!==k){simS.res="x";try{navigator.vibrate&&navigator.vibrate([80,60,160])}catch(x){}}else if(++simS.k>=L)simS.res="ok";
   const pr=$("#simpr");if(pr)pr.textContent=simS.k+" / "+L;
-  if(simS.res){db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({L,ok:simS.res==="ok",t:SV.TIMESTAMP});setTimeout(()=>{lastH="";render()},250)}})})}
+  if(simS.res){clearInterval(simS.iv);fin()}})})}
 let geoOR=null,geoErr="",geoLib=null,geoP=null,geoM=null,geoMap=null;
 function geoLibs(){if(geoLib)return geoLib;const css=h=>{const l=document.createElement("link");l.rel="stylesheet";l.href=h;document.head.appendChild(l)},js=h=>new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=h;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});
  css("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");css("https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.css");
