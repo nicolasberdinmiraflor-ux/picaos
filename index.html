@@ -2864,7 +2864,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612201222;
+const VER=2612201224;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -3756,8 +3756,8 @@ function geoLibs(){if(geoLib)return geoLib;const css=h=>{const l=document.create
  geoLib=Promise.all([js("https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"),js("https://unpkg.com/mapillary-js@4.1.2/dist/mapillary.js").catch(()=>null)]).catch(e=>{geoLib=null;throw e});return geoLib}
 function hav(a,b,c,d){const r=x=>x*Math.PI/180,R0=6371,dl=r(c-a),dn=r(d-b),h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R0*Math.asin(Math.sqrt(h))}
 const fmtKm=d=>d<1?Math.round(d*1000)+" m":d<10?d.toFixed(1).replace(".",",")+" km":Math.round(d).toLocaleString("es-ES")+" km";
-async function geoLoad(st){for(let k=0;k<6;k++){const it=itemI("donde",(st.p*ROUNDS+st.r)+k*1009),d=.015;
-  try{const r=await fetch(`https://graph.mapillary.com/images?access_token=${encodeURIComponent(MLY)}&fields=id,computed_geometry,geometry,thumb_2048_url&limit=30&bbox=${it.lo-d},${it.la-d},${it.lo+d},${it.la+d}`),j=await r.json();if(j.error)geoErr=(j.error.message||"").slice(0,80);const L=(j.data||[]).filter(x=>(x.computed_geometry||x.geometry)&&x.thumb_2048_url);
+async function geoLoad(st){for(let q=0;q<12;q++){const k=q>>1,pano=!(q&1),it=itemI("donde",(st.p*ROUNDS+st.r)+k*1009),d=pano?.03:.015;
+  try{const r=await fetch(`https://graph.mapillary.com/images?access_token=${encodeURIComponent(MLY)}&fields=id,computed_geometry,geometry,thumb_2048_url&limit=30${pano?"&is_pano=true":""}&bbox=${it.lo-d},${it.la-d},${it.lo+d},${it.la+d}`),j=await r.json();if(j.error)geoErr=(j.error.message||"").slice(0,80);const L=(j.data||[]).filter(x=>(x.computed_geometry||x.geometry)&&x.thumb_2048_url);
    if(room.st?.sub!=="load"||RID(room.st)!==RID(st))return;
    if(L.length){const x=L[Math.floor(Math.random()*L.length)],c=(x.computed_geometry||x.geometry).coordinates,TT=secs("donde")*1000;return upd({sub:null,mk:k,gid:x.id,gth:x.thumb_2048_url,gl:[c[1],c[0]],end:now()+TT,tot:TT})}}catch(e){geoErr=String(e.message||e).slice(0,80)}}
  return upd({ph:"reveal",end:now()+8000,tot:8000,sub:null,res:"⚠️ No se ha podido cargar la foto"+(geoErr?" ("+esc(geoErr)+")":"")+". Pasamos a la siguiente."})}
