@@ -2922,6 +2922,7 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
    if(G().k==="wrd"||G().k==="est"){listenAns(st);const on=ps().filter(p=>onl(p.u)),dn=u=>{const v=ans[u];return v&&(G().k==="est"?v.v!=null:(v.ok||(v.n||0)>=5))};if((st.end&&t>=st.end)||(on.length&&on.every(p=>dn(p.u))))run(()=>G().k==="wrd"?scoreWrd(st):scoreEst(st));return}
    if(G().k==="sim"){if(st.sub==="show"){if(t>=st.end){const T=st.L*1100+3500;run(()=>upd({sub:"rep",end:now()+T,tot:T}))}return}
     listenAns(st);const out=st.out||{},al=(st.pl||[]).filter(u=>out[u]==null&&room.players?.[u]),dn=u=>ans[u]&&ans[u].L===st.L;
+    const nf=al.filter(u=>dn(u)&&!ans[u].ok);if(nf.length&&!(t>=st.end||al.every(dn))){const o2={...out};nf.forEach(u=>o2[u]=st.L-1);return run(()=>upd({out:o2}))}
     if(t>=st.end||al.every(dn))run(()=>simNext(st,al));return}
    if(G().k==="geo"){if(st.sub==="load"){if(!musBusy){musBusy=true;geoLoad(st).finally(()=>musBusy=false)}return}listenAns(st);if(!st.g15&&Object.values(ans||{}).some(v=>v&&v.la!=null)){upd({g15:1,end:Math.min(st.end||1e15,now()+15000)});return}if(st.end&&t>=st.end)run(()=>scoreGeo(st));return}
    if(G().k==="tap"){if(st.sub==="mem"&&t>=st.end)return run(()=>upd({sub:"set",end:now()+10000,tot:10000}));if(st.sub==="set"&&t>=st.end){const T2=secs("figuras")*1000;return run(()=>upd({sub:"play",end:now()+T2,tot:T2}))}
@@ -2990,7 +2991,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
  else if(K==="tap"){const pl=sh(ps().filter(p=>onl(p.u)).map(p=>p.u),Math.random),S=sh([...FSH.keys()],Math.random),C=sh([...FCO.keys()],Math.random),fg={};pl.forEach((u,k)=>fg[u]=[S[k%S.length],C[(k+Math.floor(k/S.length))%C.length]]);Object.assign(o,st.nm?{sub:"mem",fg,nm:st.nm,off:tapOffFor(fg,st.nm),end:t+9000,tot:9000}:{sub:"cfg",fg,off:null,end:null,tot:null})}
- else if(K==="sim"){const L=4,t0=t+3000;Object.assign(o,{sub:"show",sq:Array.from({length:60},()=>Math.floor(Math.random()*4)).join(""),L,t0,out:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u),end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-t})}
+ else if(K==="sim"){const L=4,t0=t+2500;Object.assign(o,{sub:"show",sq:Array.from({length:60},()=>Math.floor(Math.random()*4)).join(""),L,t0,out:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u),end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-t})}
  else if(K==="geo")Object.assign(o,{end:null,tot:null,sub:"load",g15:null,ges:null,gid:null,gth:null,gl:null,gs:null,mk:0});
  else if(K==="mus"||K==="cont")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,ars:null,mk:0,al:null,okm:null,cut:null,rp:null});
  else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[...new Set([...(r>0&&st.used||[]),norm(w0)])],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
@@ -3710,7 +3711,7 @@ function simTone(k,d){if(!sndOn())return;try{actx=actx||new(window.AudioContext|
 async function simNext(st,al){const out={...(st.out||{})},ok=[],a=ans||{};
  al.forEach(u=>{if(a[u]&&a[u].L===st.L&&a[u].ok)ok.push(u);else out[u]=st.L-1});
  const solo=(st.pl||[]).length<=1;
- if(ok.length&&!(ok.length===1&&!solo)&&st.L<60){const L=st.L+1,t0=now()+3000;return upd({sub:"show",L,t0,out,end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-now()})}
+ if(ok.length&&!(ok.length===1&&!solo)&&st.L<60){const L=st.L+1,t0=now()+1500;return upd({sub:"show",L,t0,out,end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-now()})}
  ok.forEach(u=>out[u]=st.L);
  const P=room.players||{},T=team(),E=Object.entries(out).filter(([u])=>P[u]).sort((a,b)=>b[1]-a[1]),vals=[...new Set(E.map(x=>x[1]))],pts={};
  E.forEach(([u,v])=>{const k=vals.indexOf(v);if(k<3&&v>0)pts[u]=3-k});
@@ -3721,15 +3722,15 @@ function simPads(big){return `<div id="simp" style="display:grid;grid-template-c
 function simV(st,tv,hd){const rid=RID(st),P=room.players||{},out=st.out||{},L=st.L;let h=`<div class="box center">${hd}<h2>🎵 Repite la melodía</h2>`;
  const list=()=>rowsH((st.pl||[]).filter(u=>P[u]).map(u=>({u,v:out[u]})).sort((a,b)=>(b.v??99)-(a.v??99)).map(x=>({l:esc(P[x.u].n),c:x.v==null?"🟢":"❌",s:x.v==null?"sigue":x.v+" notas",b:x.v!=null})));
  const meta=`data-m="${st.sub}" data-t0="${st.t0||0}" data-len="${L}" data-sq="${(st.sq||"").slice(0,L)}" data-rid="${rid}"`;
- if(tv)return h+`<p style="font-size:1.4em">${st.sub==="show"?"Escuchad… <b>"+L+" notas</b>":"¡A repetir! <b>"+L+" notas</b>"}</p><div id="simcd" style="font-size:2.6em;font-weight:800;min-height:1.25em;color:var(--accent)"></div><div ${meta} id="simw">${simPads(true)}</div><div class="stage">${st.sub==="rep"?CLK:""}</div>${list()}</div>`;
+ if(tv)return h+`<p style="font-size:1.4em">${st.sub==="show"?"Escuchad… <b>"+L+" notas</b>":"¡A repetir! <b>"+L+" notas</b>"}</p><div ${meta} id="simw">${simPads(true)}</div><div class="stage">${st.sub==="rep"?CLK:""}</div>${list()}</div>`;
  const iOut=out[me.uid]!=null||!(st.pl||[]).includes(me.uid);
  if(iOut)return h+`<p>${out[me.uid]!=null?"❌ Has llegado a <b>"+out[me.uid]+" notas</b>":"Esta ronda la ves desde fuera"}</p>${list()}</div>`;
  if(st.sub==="rep"&&simS.rid===rid&&simS.L===L&&simS.res)return h+(simS.res==="ok"?`<p style="font-size:2em;color:var(--ok)">✓ ¡Bien!</p><p class="muted">Siguiente: ${L+1} notas. Esperando a los demás…</p>`:`<p style="font-size:2em">❌ ¡Fallaste!</p><p class="muted">Has llegado a ${L-1} notas</p>`)+list()+`</div>`;
- return h+`<p style="font-size:1.2em">${st.sub==="show"?"Escucha… <b>"+L+" notas</b>":"¡Tu turno! Repite"}</p><div id="simcd" style="font-size:2.6em;font-weight:800;min-height:1.25em;color:var(--accent)"></div><div ${meta} id="simw">${simPads(false)}</div><div id="simpr" class="muted" style="font-size:1.1em">${st.sub==="rep"?"0 / "+L:""}</div><div class="stage">${st.sub==="rep"?CLK:""}</div></div>`}
+ return h+`<p style="font-size:1.2em">${st.sub==="show"?"Escucha… <b>"+L+" notas</b>":"¡Tu turno! Repite"}</p><div ${meta} id="simw">${simPads(false)}</div><div id="simpr" class="muted" style="font-size:1.1em">${st.sub==="rep"?"0 / "+L:""}</div><div class="stage">${st.sub==="rep"?CLK:""}</div></div>`}
 function simLit(w,k,on){const e=w.querySelector(`[data-sp="${k}"]`);if(e){e.style.opacity=on?1:.3;e.style.transform=on?"scale(1.04)":""}}
 function simSync(){const w=document.getElementById("simw");if(simRaf&&(!w||w.dataset.m!=="show")){cancelAnimationFrame(simRaf);simRaf=0}if(!w||w.dataset.ok)return;w.dataset.ok=1;
  const sq=w.dataset.sq,L=+w.dataset.len,t0=+w.dataset.t0,d=simD(L),rid=w.dataset.rid;
- if(w.dataset.m==="show"){simLast=-1;if(simRaf)cancelAnimationFrame(simRaf);const cd=document.getElementById("simcd");const loop=()=>{if(!w.isConnected){simRaf=0;return}const x=now()-t0;if(cd)cd.textContent=x<0?Math.ceil(-x/1000):"";const i=Math.floor(x/d),on=x>=0&&i<L&&(x-i*d)<d*.72;
+ if(w.dataset.m==="show"){simLast=-1;if(simRaf)cancelAnimationFrame(simRaf);const loop=()=>{if(!w.isConnected){simRaf=0;return}const x=now()-t0;const i=Math.floor(x/d),on=x>=0&&i<L&&(x-i*d)<d*.72;
    for(let k=0;k<4;k++)simLit(w,k,on&&+sq[i]===k);
    if(on&&i!==simLast){simLast=i;if(musPlayer())simTone(+sq[i],d*.72)}simRaf=requestAnimationFrame(loop)};simRaf=requestAnimationFrame(loop);return}
  if(simS.rid!==rid||simS.L!==L)simS={rid,L,k:0,res:null};
