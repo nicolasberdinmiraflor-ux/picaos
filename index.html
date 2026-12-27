@@ -2865,7 +2865,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612271421;
+const VER=2612271433;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -3722,7 +3722,7 @@ function geoBase(map){const osm=()=>{if(map._osm)return;map._osm=1;L.tileLayer("
   gm.on("styledata",()=>{try{gm.getStyle().layers.forEach(l=>{if(l.type==="symbol"&&l.layout&&l.layout["text-field"])gm.setLayoutProperty(l.id,"text-field",["coalesce",["get","name:es"],["get","name:latin"],["get","name"]])})}catch(x){}})}).catch(osm)}
 const MLY="MLY|28042394088792235|a49ea28faa3f0ff0c607d7062fce3e95";
 const SOPW="GATO PERRO CASA MESA SILLA LIBRO PLAYA MONTE NUBE LUNA SOL MAR RIO PATO LORO TORO VACA OVEJA CABRA BURRO CEBRA LEON TIGRE OSO LOBO ZORRO RANA PEZ FOCA PULPO MANGO PERA UVA KIWI LIMON MELON PIÑA COCO PAN QUESO LECHE ARROZ PASTA SOPA TARTA PIZZA COCHE MOTO TREN AVION BARCO TAXI BICI CAMA SOFA PUERTA VENTANA RELOJ LAPIZ PAPEL TIJERA VASO PLATO TAZA FLOR ARBOL HOJA RAMA NIEVE LLUVIA VIENTO FUEGO AGUA TIERRA ROCA ARENA PIANO FLAUTA GAITA TAMBOR BAILE FIESTA REGALO GLOBO FARO TORRE PUENTE CALLE PLAZA PARQUE BANCO MUSEO TEATRO CINE RADIO FOTO VIDEO JUEGO DADO CARTA BALON GOL RED CANCHA MEDALLA COPA CAMPEON ROSA AZUL VERDE ROJO NEGRO BLANCO GRIS LILA OCRE".split(" ");
-const MPAIR=[["😀","😃"],["😄","😁"],["🙂","😊"],["😐","😑"],["😺","😸"],["🍎","🍅"],["🟥","🟧"],["🔵","🟣"],["🌲","🌳"],["🐻","🐨"],["⭐","🌟"],["❤️","🧡"],["🍊","🍑"],["🌕","🌝"]];
+const MPAIR=[["😀","😃"],["😃","😄"],["😄","😁"],["🙂","😊"],["😐","😑"],["😶","😐"],["😗","😙"],["😙","😚"],["🙁","☹️"],["😟","🙁"],["😦","😧"],["😮","😯"],["😔","😞"],["😓","😥"],["😰","😨"],["😺","😸"],["😸","😹"],["😼","😺"],["🕐","🕑"],["🕒","🕓"],["🕗","🕘"],["😆","😝"],["😬","😁"],["😌","😊"]];
 const MEMO=["🐶","🐱","🐸","🦊","🐼","🦁","🐵","🐙","🍕","🍔","🍩","🍓","⚽","🎸","🚀","👑","🌈","🎁","🍉","🦄"];
 const PENT=[[[0,0],[1,0],[2,0],[2,1],[1,2]],[[0,0],[0,1],[0,2],[0,3],[1,3]],[[0,0],[1,0],[1,1],[1,2],[2,2]],[[0,1],[1,1],[1,0],[2,0],[2,1]],[[0,0],[1,0],[2,0],[1,1],[1,2]],[[0,0],[0,1],[1,1],[1,2],[1,3]],[[0,0],[1,0],[0,1],[1,1],[0,2]],[[1,0],[0,1],[1,1],[2,1],[1,2]],[[0,0],[0,1],[0,2],[1,1],[2,1]],[[0,0],[0,1],[1,1],[2,1],[2,2]]];
 const pNorm=c=>{const mx=Math.min(...c.map(p=>p[0])),my=Math.min(...c.map(p=>p[1]));return c.map(([x,y])=>[x-mx,y-my]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])},pKey=c=>pNorm(c).map(p=>p.join(",")).join(";"),pRot=c=>c.map(([x,y])=>[y,-x]),pMir=c=>c.map(([x,y])=>[-x,y]);
@@ -3736,10 +3736,10 @@ const MINI={
   init:r=>({c:sh([...sh([...MEMO],r).slice(0,8),...sh([...MEMO],r).slice(0,0)].flatMap(e=>[e,e]),r),up:[],ok:[]}),
   draw:S=>`<p>Parejas: <b>${S.ok.length/2} / 8</b></p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">${S.c.map((e,i)=>{const v=S.ok.includes(i)||S.up.includes(i);return miniTap(i,v?e:"",v?(S.ok.includes(i)?"opacity:.45;":"")+"font-size:1.7em;background:var(--panel);outline:2px solid var(--line)":"background:var(--accent)")}).join("")}</div>`,
   tap:(S,i)=>{if(S.lock||S.ok.includes(i)||S.up.includes(i))return;S.up.push(i);if(S.up.length===2){const[a,b]=S.up;if(S.c[a]===S.c[b]){S.ok.push(a,b);S.up=[];if(S.ok.length===16)S.done=1}else{S.lock=1;setTimeout(()=>{S.up=[];S.lock=0;miniDraw()},650)}}}},
- dif:{n:"Encuentra el diferente",how:"En cada cuadro hay un dibujo distinto a los demás. Tócalo. 6 cuadros; fallar suma 2 segundos.",race:1,secs:75,
-  init:r=>({rs:[3,4,4,5,5,6].map(n=>{const p=MPAIR[Math.floor(r()*MPAIR.length)],sw=r()<.5;return{n,a:sw?p[1]:p[0],b:sw?p[0]:p[1],x:Math.floor(r()*n*n)}}),k:0,pen:0}),
-  draw:S=>{const q=S.rs[S.k];return `<p>Cuadro <b>${S.k+1} / 6</b>${S.pen?` · +${S.pen/1000} s`:""}</p><div style="display:grid;grid-template-columns:repeat(${q.n},1fr);gap:4px">${[...Array(q.n*q.n)].map((_,i)=>`<button data-i="${i}" style="aspect-ratio:1;padding:0;font-size:${q.n>5?1.35:1.7}em;background:transparent;box-shadow:none;border:none">${i===q.x?q.b:q.a}</button>`).join("")}</div>`},
-  tap:(S,i)=>{if(i===S.rs[S.k].x){S.k++;if(S.k>=6)S.done=1}else{S.pen+=2000;S.bad=1}}},
+ dif:{n:"Encuentra el diferente",how:"La pantalla se llena de caras casi iguales y UNA es un poco distinta. Encuéntrala y tócala. 6 pantallas; fallar suma 2 segundos.",race:1,secs:75,
+  init:r=>({rs:sh([...MPAIR],r).slice(0,6).map((p,k)=>{const sw=r()<.5;return{n:[5,6,6,7,7,8][k],a:sw?p[1]:p[0],b:sw?p[0]:p[1],x:r()}}),k:0,pen:0}),
+  draw:S=>{const q=S.rs[S.k],W=Math.min(innerWidth*.9,520),cw=W/q.n,rows=Math.max(q.n,Math.floor((innerHeight-260)/cw)),tot=q.n*rows,x=Math.floor(q.x*tot);S.cx=x;return `<p>Cuadro <b>${S.k+1} / 6</b>${S.pen?` · +${S.pen/1000} s`:""}</p><div style="display:grid;grid-template-columns:repeat(${q.n},1fr);gap:0">${[...Array(tot)].map((_,i)=>`<button data-i="${i}" style="aspect-ratio:1;padding:0;font-size:${Math.round(cw*.62)}px;line-height:1;background:transparent;box-shadow:none;border:none;min-height:0">${i===x?q.b:q.a}</button>`).join("")}</div>`},
+  tap:(S,i)=>{if(i===S.cx){S.k++;if(S.k>=6)S.done=1}else{S.pen+=2000;S.bad=1}}},
  sopa:{n:"Sopa de letras",how:"Encuentra las 5 palabras: toca su primera letra y luego la última.",race:1,secs:120,
   init:r=>{const N=9,g=Array(N*N).fill(""),ws=[],D=[[1,0],[0,1],[1,1],[1,-1]];for(const w of sh(SOPW.filter(w=>w.length>=4&&w.length<=7),r)){if(ws.length>=5)break;for(let t=0;t<60;t++){const[dx,dy]=D[Math.floor(r()*4)],x=Math.floor(r()*N),y=Math.floor(r()*N),L=w.length,ex=x+dx*(L-1),ey=y+dy*(L-1);if(ex<0||ex>=N||ey<0||ey>=N)continue;let ok=1;for(let k=0;k<L;k++){const c=g[(y+dy*k)*N+x+dx*k];if(c&&c!==w[k]){ok=0;break}}if(!ok)continue;const cells=[];for(let k=0;k<L;k++){const j=(y+dy*k)*N+x+dx*k;g[j]=w[k];cells.push(j)}ws.push({w,cells});break}}
    const A="ABCDEFGHIJLMNOPRSTUVZ";for(let i=0;i<N*N;i++)if(!g[i])g[i]=A[Math.floor(r()*A.length)];return{g,ws,f:[],a:null}},
@@ -3772,6 +3772,7 @@ function miniSync(){const c=document.getElementById("mini");if(!c||c.dataset.ok)
   if(MS.rid!==rid)MS={...MINI[mt].init(R(+c.dataset.ms)),rid,mt,t0};miniDraw()};go();
  c.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-i]");if(!b||MS.rid!==rid||MS.done||now()<t0||now()>+c.dataset.end)return;e.preventDefault();const M=MINI[mt],i=isNaN(+b.dataset.i)?b.dataset.i:+b.dataset.i;MS.bad=0;MS.rep=0;M.tap(MS,i);
   try{navigator.vibrate&&navigator.vibrate(MS.bad?[60,40,60]:15)}catch(x){}if(MS.bad){c.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:200})}
+  if(MS.rep&&mt==="suma"){const f=document.createElement("div");f.style.cssText="position:fixed;inset:0;background:#22c55e;opacity:.75;z-index:99;pointer-events:none;display:flex;align-items:center;justify-content:center;font-size:5em;font-weight:900;color:#fff";f.textContent="✓ "+MS.X;document.body.appendChild(f);f.animate([{opacity:.8},{opacity:0}],{duration:650,easing:"ease-out"}).onfinish=()=>f.remove();try{navigator.vibrate&&navigator.vibrate(90)}catch(x){}}
   if(MS.rep||MS.done)miniRep();if(MS.done){lastH="";render()}else miniDraw()});
  let drag=0;const lb=()=>c.querySelector("#labb"),cellAt=(e)=>{const b=lb(),r=b.getBoundingClientRect(),N=MS.N,x=Math.floor((e.clientX-r.left)/(r.width/N)),y=Math.floor((e.clientY-r.top)/(r.height/N));return x<0||y<0||x>=N||y>=N?-1:y*N+x};
  const step=t=>{const N=MS.N;let moved=0;for(let g=0;g<N*2&&MS.p!==t;g++){const p=MS.p,px=p%N,py=Math.floor(p/N),tx=t%N,ty=Math.floor(t/N);let ok=0;
