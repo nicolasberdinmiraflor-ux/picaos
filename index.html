@@ -2865,7 +2865,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2612271415;
+const VER=2612271421;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -3754,7 +3754,7 @@ const MINI={
   init:r=>{const q=[];const ex=()=>{const t=Math.floor(r()*3),a=2+Math.floor(r()*11),b=2+Math.floor(r()*11);return t===0?{s:a+" × "+b,v:a*b}:t===1?{s:(a*7)+" + "+(b*6),v:a*7+b*6}:{s:(a*12)+" − "+(b*3),v:a*12-b*3}};while(q.length<80){const x=ex(),y=ex();if(x.v!==y.v)q.push([x,y])}return{q,k:0,sc:0,lock:0}},
   draw:S=>{const[a,b]=S.q[S.k%S.q.length];return `<p>Puntos: <b>${S.sc}</b></p><div style="display:grid;gap:12px;margin-top:10px">${[a,b].map((x,i)=>`<button data-i="${i}" style="padding:26px 10px;font-size:1.7em;font-weight:800;${S.lock?"opacity:.4":""}">${x.s}</button>`).join("")}</div>`},
   tap:(S,i)=>{if(S.lock)return;const[a,b]=S.q[S.k%S.q.length],ok=(i===0)===(a.v>b.v);S.k++;if(ok){S.sc++;S.rep=1}else{S.bad=1;S.lock=1;setTimeout(()=>{S.lock=0;miniDraw()},1000)}}},
- lab:{n:"Laberinto",how:"Lleva la bola 🔴 hasta la bandera 🏁. Usa las flechas o desliza el dedo; la bola corre hasta el siguiente cruce.",race:1,secs:90,
+ lab:{n:"Laberinto",how:"Lleva la bola 🔴 hasta la bandera 🏁 arrastrándola con el dedo (también puedes usar las flechas).",race:1,secs:90,
   init:r=>{const N=8,w=[...Array(N*N)].map(()=>[1,1,1,1]),seen=new Set([0]),st=[0];while(st.length){const c=st.at(-1),x=c%N,y=Math.floor(c/N),nb=[[0,-1,0,2],[1,0,1,3],[0,1,2,0],[-1,0,3,1]].filter(([dx,dy])=>{const nx=x+dx,ny=y+dy;return nx>=0&&ny>=0&&nx<N&&ny<N&&!seen.has(ny*N+nx)});if(!nb.length){st.pop();continue}const[dx,dy,a,b]=nb[Math.floor(r()*nb.length)],n=(y+dy)*N+x+dx;w[c][a]=0;w[n][b]=0;seen.add(n);st.push(n)}return{N,w,p:0}},
   draw:S=>{const N=S.N,b="3px solid var(--fg)";return `<div id="labb" style="display:grid;grid-template-columns:repeat(${N},1fr);width:min(86vw,44vh);margin:4px auto;touch-action:none">${S.w.map((c,i)=>`<div style="aspect-ratio:1;box-sizing:border-box;border-top:${c[0]?b:"3px solid transparent"};border-right:${c[1]?b:"3px solid transparent"};border-bottom:${c[2]?b:"3px solid transparent"};border-left:${c[3]?b:"3px solid transparent"};display:flex;align-items:center;justify-content:center;font-size:1.2em">${i===S.p?"🔴":i===N*N-1?"🏁":""}</div>`).join("")}</div><div style="display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center"><span></span>${miniTap("u","▲")}<span></span>${miniTap("l","◀")}${miniTap("d","▼")}${miniTap("r","▶")}</div>`},
   tap:(S,i)=>{const N=S.N,D={u:[0,0,-1],r:[1,1,0],d:[2,0,1],l:[3,-1,0]}[i];if(!D)return;let p=S.p,moved=0;for(let g=0;g<N*N;g++){if(S.w[p][D[0]])break;p+=D[1]+D[2]*N;moved=1;if(p===N*N-1)break;const open=S.w[p].filter(v=>!v).length;if(open!==2||S.w[p][D[0]])break}if(moved)S.p=p;if(S.p===N*N-1)S.done=1}},
@@ -3773,8 +3773,12 @@ function miniSync(){const c=document.getElementById("mini");if(!c||c.dataset.ok)
  c.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-i]");if(!b||MS.rid!==rid||MS.done||now()<t0||now()>+c.dataset.end)return;e.preventDefault();const M=MINI[mt],i=isNaN(+b.dataset.i)?b.dataset.i:+b.dataset.i;MS.bad=0;MS.rep=0;M.tap(MS,i);
   try{navigator.vibrate&&navigator.vibrate(MS.bad?[60,40,60]:15)}catch(x){}if(MS.bad){c.animate([{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"none"}],{duration:200})}
   if(MS.rep||MS.done)miniRep();if(MS.done){lastH="";render()}else miniDraw()});
- let sx=0,sy=0;c.addEventListener("touchstart",e=>{if(!e.target.closest("#labb"))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
- c.addEventListener("touchend",e=>{if(!e.target.closest("#labb")||MS.rid!==rid||MS.done||MS.mt!=="lab")return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;MINI.lab.tap(MS,Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u"));if(MS.done){miniRep();lastH="";render()}else miniDraw()})}
+ let drag=0;const lb=()=>c.querySelector("#labb"),cellAt=(e)=>{const b=lb(),r=b.getBoundingClientRect(),N=MS.N,x=Math.floor((e.clientX-r.left)/(r.width/N)),y=Math.floor((e.clientY-r.top)/(r.height/N));return x<0||y<0||x>=N||y>=N?-1:y*N+x};
+ const step=t=>{const N=MS.N;let moved=0;for(let g=0;g<N*2&&MS.p!==t;g++){const p=MS.p,px=p%N,py=Math.floor(p/N),tx=t%N,ty=Math.floor(t/N);let ok=0;
+   for(const[d,o,cond]of[[1,1,tx>px],[3,-1,tx<px],[2,N,ty>py],[0,-N,ty<py]]){if(cond&&!MS.w[p][d]){MS.p=p+o;ok=1;moved=1;break}}if(!ok)break}return moved};
+ c.addEventListener("pointerdown",e=>{if(MS.mt!=="lab"||MS.rid!==rid||MS.done||!e.target.closest("#labb"))return;e.preventDefault();const t0c=cellAt(e),N=MS.N;if(Math.abs(t0c%N-MS.p%N)+Math.abs(Math.floor(t0c/N)-Math.floor(MS.p/N))>1)return;drag=1;try{c.setPointerCapture(e.pointerId)}catch(x){}});
+ c.addEventListener("pointermove",e=>{if(!drag||MS.done)return;e.preventDefault();const t=cellAt(e);if(t<0)return;const was=MS.p;if(step(t)){const cs=lb().children;cs[was].textContent=was===MS.N*MS.N-1?"🏁":"";cs[MS.p].textContent="🔴";if(MS.p===MS.N*MS.N-1){MS.done=1;drag=0;try{navigator.vibrate&&navigator.vibrate(60)}catch(x){}miniRep();lastH="";render()}}});
+ const up=()=>{drag=0};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up)}
 async function miniScore(st){const M=MINI[st.mt],P=room.players||{},T=team(),a=ans||{},pl=(st.pl||[]).filter(u=>P[u]);let E,pts={};
  if(M.race){E=pl.filter(u=>a[u]&&a[u].d).map(u=>[u,+a[u].ms]).sort((x,y)=>x[1]-y[1]);E.forEach(([u],k)=>{if(k<3)pts[u]=3-k})}
  else{E=pl.map(u=>[u,+(a[u]?.sc||0)]).sort((x,y)=>y[1]-x[1]);const vals=[...new Set(E.map(x=>x[1]))];E.forEach(([u,v])=>{const k=vals.indexOf(v);if(k<3&&v>0)pts[u]=3-k})}
