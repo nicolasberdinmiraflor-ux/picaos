@@ -215,6 +215,7 @@ const GAMES={
  cadena:{n:"Cadena de palabras",k:"chain",secs:17,rules:"Tu palabra tiene que EMPEZAR por las letras de la última sílaba de la anterior, aunque al separarla no sea su primera sílaba: na·RIZ → RIZo vale (ri·zo), ca·SA → SAlto vale.|Solo valen palabras del diccionario (con plurales y verbos conjugados) y no se pueden repetir.|Cada turno tiene su tiempo. Si se te acaba, el que dijo la última palabra válida gana +1.|El anfitrión puede anular una palabra con ❌ no vale."},
  letras:{n:"La palabra más larga",k:"long",secs:65,rules:"Salen 10 letras al azar (con 3, 4 o 5 vocales).|Forma TODAS las palabras que puedas de 4 letras o más tocando las letras; cada letra se usa una vez por palabra y no importan las tildes.|Solo valen palabras del diccionario, incluidas todas las conjugaciones de los verbos (cantar, cantaba, cantamos…).|Cada palabra válida da +1. Quien forme la palabra más larga gana +2 más (si hay empate, todos los empatados). Al final se ve la más larga que se podía formar."},
  cifras:{n:"Cifras",k:"num",secs:60,rules:"Sale un número objetivo (101–999) y 6 números (casi siempre del 1 al 10; a veces 25, 50, 75 o 100).|Toca un número, una operación (+ − × ÷) y otro número: se juntan en el resultado (en verde), que puedes volver a usar.|Cada número se usa una vez; las restas tienen que dar positivo y las divisiones, exactas. Se guarda solo tu resultado más cercano.|A los 60 s: quien llegue EXACTO gana +5. Si nadie llega exacto, el más cercano gana +2 (empates, todos). Al final se muestra una solución."},
+ peli:{n:"🎬 ¿Qué película es?",k:"film",secs:45,rules:"Sale una escena de una película conocida, al principio muy pixelada, y se va aclarando poco a poco.|Escribe el título (vale en español o el original, y no hace falta escribirlo perfecto). Puedes intentarlo las veces que quieras.|Cuanto antes aciertes, más puntos: con la imagen muy pixelada +3, a medias +2 y casi clara +1.|Al final se ve la escena entera, el título y el año."},
  disney:{n:"🏰 Canciones Disney",k:"mus",secs:30,rules:"Suena un trozo de una canción de una película de Disney, en español, en la tele (o en el móvil del anfitrión si no hay tele).|Elige qué contestar (🎬 Película o 📅 Año) y escríbelo. La película se puede intentar las veces que quieras y no hace falta escribirla perfecta.|Película correcta: +2. Año exacto de la película: +4 (1994 o 94; solo una oportunidad).|Al final se ve la película, la canción y quién acertó. Cuando acaba la canción quedan 30 segundos más para contestar."},
  musica:{n:"Adivina la canción",k:"mus",secs:30,rules:"Suena un trozo de un éxito de los 90, 2000, 2010 o 2020 (en español o en inglés) en la tele, o en el móvil del anfitrión si no hay tele.|Elige qué contestar (🎵 Título, 🎤 Cantante o 📅 Año) y escríbelo. Si la canción es de varios cantantes, vale cualquiera de ellos. El título y el cantante se pueden intentar las veces que quieras y no hace falta escribirlos perfectos; fallar no quita puntos.|Título correcto: +1. Cantante correcto: +1. Año exacto: +5 (1998 o 98; solo una oportunidad). El primero en acertar el título: +1 más.|Al final se ve la portada, la canción y quién acertó. Cuando acaba la canción quedan 30 segundos más para contestar. Necesita internet."},
  oculta:{n:"Palabra oculta",k:"wrd",secs:120,rules:"Hay una palabra secreta de 5 letras (la misma para todos) y tienes 5 intentos para adivinarla.|Escribe una palabra de 5 letras que exista y pulsa ENTER.|🟩 Verde: la letra está y en su sitio. 🟨 Amarillo: la letra está pero en otro sitio. ⬛ Gris: no está.|Puntos: a la 1ª +5, a la 2ª +4, a la 3ª +3, a la 4ª +2, a la 5ª +1. El primero en acertarla: +1 más."},
@@ -2884,7 +2885,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2701012108;
+const VER=2701012144;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -2948,6 +2949,8 @@ function tick(){if(!code||!room.st)return;clocks();if(room.st.g==="pictionary"&&
     listenAns(st);const out=st.out||{},al=(st.pl||[]).filter(u=>out[u]==null&&room.players?.[u]),dn=u=>ans[u]&&ans[u].L===st.L;
     const pend=al.filter(u=>!dn(u));if(al.length>1&&pend.length===1&&!st.lst){return run(()=>upd({lst:1,end:Math.min(st.end,now()+5000)}))}const nf=al.filter(u=>dn(u)&&!ans[u].ok);if(nf.length&&!(t>=st.end||al.every(dn))){const o2={...out};nf.forEach(u=>o2[u]=st.L-1);return run(()=>upd({out:o2}))}
     if(t>=st.end||al.every(dn))run(()=>simNext(st,al));return}
+   if(G().k==="film"){if(st.sub==="load"){if(!musBusy){musBusy=true;filmLoad(st).finally(()=>musBusy=false)}return}listenAns(st);const on=ps().filter(p=>onl(p.u));
+    if((st.end&&t>=st.end)||(on.length&&on.every(p=>ans[p.u]&&ans[p.u].ok)))run(()=>filmScore(st));return}
    if(G().k==="geo"){if(st.sub==="load"){if(!musBusy){musBusy=true;geoLoad(st).finally(()=>musBusy=false)}return}listenAns(st);if(!st.g15&&Object.values(ans||{}).some(v=>v&&v.la!=null)){upd({g15:1,end:Math.min(st.end||1e15,now()+15000)});return}if(st.end&&t>=st.end)run(()=>scoreGeo(st));return}
    if(G().k==="tap"){if(st.sub==="mem"&&t>=st.end)return run(()=>upd({sub:"set",end:now()+10000,tot:10000}));if(st.sub==="set"&&t>=st.end){const T2=secs("figuras")*1000;return run(()=>upd({sub:"play",end:now()+T2,tot:T2}))}
     if(st.sub==="play"){listenAns(st);if(t>=st.end+1500)run(()=>scoreTap(st))}return}
@@ -3008,7 +3011,7 @@ function toGend(){const st=room.st;return upd({ph:"gend",end:now()+12000,tot:120
 async function beginGame(g){if(!GAMES[g])return nextGame();await db.ref(`rooms/${code}/ans`).remove();
  return upd({nr:g==="mimica"&&!ONE()?mimN():TURNK.includes(GAMES[g].k)?turnUnits()*(room.cfg.vueltas||1):g==="cadena"?3:GAMES[g]?.k==="mini"?(GAMES[g].nr||5):g==="figuras"||g==="simon"?1:g==="banderas"?5:["calculo","sinon","trivial","colores"].includes(g)?8:null,snap:room.sc||{},snapt:room.sct||{},ph:"intro",g,p:partida(g),gi:(room.st.gi||0)+1,r:0,it:null,itk:null,nm:null,off:null,end:now()+30000,tot:30000,pz:false,win:null,sub:null,["done/"+g]:true})}
 function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,win:null,resp:null,it:null,itk:null};
- if(GAMES[g].k!=="mus"&&GAMES[g].k!=="cont"&&GAMES[g].k!=="geo"){o.mk=null;const S=room.st;room.st={...S,it:null};try{o.it=JSON.parse(JSON.stringify(item(g,st.p,r)));o.itk=g+"|"+st.p+"|"+r+"|0"}catch(e){}room.st=S}
+ if(GAMES[g].k!=="mus"&&GAMES[g].k!=="cont"&&GAMES[g].k!=="geo"&&GAMES[g].k!=="film"){o.mk=null;const S=room.st;room.st={...S,it:null};try{o.it=JSON.parse(JSON.stringify(item(g,st.p,r)));o.itk=g+"|"+st.p+"|"+r+"|0"}catch(e){}room.st=S}
  if(team()){o.resp={};for(let k=0;k<room.cfg.teams;k++){const m=members(k);if(m.length)o.resp[k]=m[(st.gi*3+r)%m.length].u}}
  const K=GAMES[g].k,TT=secs(g)*1000*(["trivial","banderas","calculo"].includes(g)?{f:1.5,m:1,d:.6}[DIF()]:1);o.imp=null;o.res=null;o.vr=null;o.vs=null;o.gu=null;o.cg=null;o.im2=null;
  if(K==="speed"||K==="all"||K==="long"||K==="num"||K==="stop"||K==="wrd"||K==="est")Object.assign(o,{end:t+TT,tot:TT,sub:null});
@@ -3017,6 +3020,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  else if(K==="tap"){const pl=sh(ps().filter(p=>onl(p.u)).map(p=>p.u),Math.random),S=sh([...FSH.keys()],Math.random),C=sh([...FCO.keys()],Math.random),fg={};pl.forEach((u,k)=>fg[u]=[S[k%S.length],C[(k+Math.floor(k/S.length))%C.length]]);Object.assign(o,st.nm?{sub:"mem",fg,nm:st.nm,off:tapOffFor(fg,st.nm),end:t+9000,tot:9000}:{sub:"cfg",fg,off:null,end:null,tot:null})}
  else if(K==="mini"){const mt=GAMES[g].mt||"n25",t0=t,T=MINI[mt].secs*1000;Object.assign(o,{mt,ms:Math.floor(Math.random()*1e9),t0,end:t0+T,tot:T,fin:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u)})}
  else if(K==="sim"){const L=4,t0=t+2500;Object.assign(o,{sub:"show",sq:Array.from({length:60},()=>Math.floor(Math.random()*4)).join(""),L,t0,out:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u),end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-t})}
+ else if(K==="film")Object.assign(o,{end:null,tot:null,sub:"load",fm:null,t0:null});
  else if(K==="geo")Object.assign(o,{end:null,tot:null,sub:"load",g15:null,ges:null,gid:null,gth:null,gl:null,gs:null,mk:0});
  else if(K==="mus"||K==="cont")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,ars:null,mk:0,al:null,okm:null,cut:null,rp:null});
  else if(K==="chain"){const tk=(st.tk??-1)+1,w0=item(g,st.p,r).q;Object.assign(o,turnP(tk),{tk,ti:tk,cw:w0,sy:chainKey(w0),ch:[{w:w0,n:""}],used:[...new Set([...(r>0&&st.used||[]),norm(w0)])],lw:"",pw:"",sub:"play",end:t+TT,tot:TT})}
@@ -3147,6 +3151,9 @@ const A={
  tapOff(){const st=room.st;if(st.g!=="figuras"||st.ph!=="round")return;db.ref(`rooms/${code}/st/off/${me.uid}`).set((st.off||{})[me.uid]?null:true)},
  contMark(u){const st=room.st;if(me.uid!==room.host||st.sub!=="listen")return;db.ref(`rooms/${code}/st/okm/${u}`).set(st.okm&&st.okm[u]?null:true)},
  contScore(){if(me.uid!==room.host||room.st.sub!=="listen")return;contScore()},
+ filmSend(){const st=room.st,i=$("#ans");if(!i||st.ph!=="round"||st.sub||!st.fm)return;const v=i.value.trim();if(!v)return;const rid=RID(st);if(filmMine[rid]?.ok)return;i.value="";
+  if(filmOk(v,st.fm)){const s_=fStage(st,now()),p=s_<=1?3:s_<=3?2:1;filmMine[rid]={ok:1,p};db.ref(`rooms/${code}/ans/${rid}/${me.uid}`).set({ok:true,s:s_,t:SV.TIMESTAMP});flash("#3fdc8f");vib(80);lastH="";render()}
+  else{flash("#ff5d73");vib([40,40,40]);const f=$("#fb");if(f)f.textContent="✗ «"+v+"» no es. Prueba otra vez"}},
  geoOpen(){const w=$("#gmapw");geoOR=RID(room.st);if(w){w.style.display="flex";document.getElementById("mly").style.display="none";$("#gopen").style.display="none";setTimeout(()=>{try{geoMap&&geoMap.invalidateSize()}catch(e){}},80)}},
  geoClose(){geoOR=null;const w=$("#gmapw");if(w)w.style.display="none";document.getElementById("mly").style.display="";$("#gopen").style.display=""},
  geoSend(){const st=room.st;if(st.ph!=="round"||st.sub)return;const rid=RID(st);if(myFb===rid)return;if(!geoP||geoP.rid!==rid){const f=$("#fb");if(f)f.textContent="Toca primero en el mapa dónde crees que es";return}
@@ -3402,7 +3409,7 @@ function render(){if(!code||!room.st||!room.cfg||!room.players)return;
   document.querySelectorAll("[data-c]").forEach(e=>{const k=e.dataset.c,v=+e.dataset.v,f=shownSc[k];shownSc[k]=v;if(f==null||f===v)return;const t0=performance.now(),dec=String(v).includes(".");e.textContent=f;const step=t=>{const q=Math.min(1,(t-t0)/700),x=f+(v-f)*q;e.textContent=dec?Math.round(x*10)/10:Math.round(x);if(q<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
  else document.querySelectorAll("[data-c]").forEach(e=>shownSc[e.dataset.c]=+e.dataset.v);
  ps().forEach(p=>seen.add(p.u));
- vUpd();fx();picSync();kbSync();musSync();armSync();tapSync();geoSync();simSync();miniSync();const sl=$("#cvslot");if(sl)sl.appendChild(getCv());
+ vUpd();fx();picSync();kbSync();musSync();armSync();tapSync();geoSync();simSync();miniSync();filmSync();const sl=$("#cvslot");if(sl)sl.appendChild(getCv());
  const b=$("#ans");if(b&&!newScr){b.value=av;if(af&&!kbOwn())b.focus()}else if(b&&!kbOwn()&&role!=="tv"){try{b.focus({preventScroll:true})}catch(x){}}
  if($("#qr"))qr(BASE+"?sala="+code,tv?320:200);
  clocks();tvFit(1)}
@@ -3448,6 +3455,7 @@ function roundV(st,tv){const g=GAMES[st.g],it=item(st.g,st.p,st.r),hd=`<div clas
  if(g.k==="cont")return contV(st,tv,it,hd);
  if(g.k==="tap")return tapV(st,tv,it,hd);
  if(g.k==="geo")return geoV(st,tv,it,hd);
+ if(g.k==="film")return filmV(st,tv,hd);
  if(g.k==="sim")return simV(st,tv,hd);
  if(g.k==="mini")return miniV(st,tv,hd);
  if(g.k==="num")return numV(st,tv,it,hd);
@@ -3859,6 +3867,36 @@ function vDraw(){const b=document.getElementById("vbar");if(!b||!code)return;con
  const bt=tv?"":V.on?`<button data-v="mute" style="background:${V.mute?"#f59e0b":"#22c55e"};color:#111">${V.mute?"🔇 Silenciado":"🎤 Micro"}</button><button data-v="leave" style="background:#ef4444;color:#fff">📴</button>`:`<button data-v="join" class="pri">🎤 Voz${n?" ("+n+")":""}</button>`;
  const h=`<div class="vr"><div class="vl">${n?av:`<span style="font-size:.85em;opacity:.75;align-self:center">Chat de voz</span>`}</div>${n>10?`<span title="Muchos en la voz: puede cortarse" style="font-size:1.2em">⚠️</span>`:""}${bt}</div>`;
  if(tv)document.body.classList.add("tvm");b.style.display="block";if(h!==vLastH){vLastH=h;b.innerHTML=h}}
+const TMDB="cf541f8010f333c130f969e291631321",FBL=[5,8,13,22,38,0];
+let filmMine={},filmImg=null,filmIv=0;
+const fStage=(st,t)=>Math.max(0,Math.min(5,Math.floor((t-st.t0)/((st.end-st.t0)/6))));
+async function filmLoad(st){const used=new Set((room.hist?Object.values(room.hist):[]).flatMap(h=>[]));const seen=new Set(Object.values(room.st?.fu||{}));
+ for(let k=0;k<6;k++){try{const pg=1+Math.floor(Math.random()*15),d=await (await fetch(`https://api.themoviedb.org/3/discover/movie?api_key=${TMDB}&language=es-ES&sort_by=vote_count.desc&include_adult=false&page=${pg}`)).json();
+  const L=(d.results||[]).filter(m=>m.backdrop_path&&!seen.has(m.id));if(!L.length)continue;const m=L[Math.floor(Math.random()*L.length)];
+  let bp=m.backdrop_path;try{const im=await (await fetch(`https://api.themoviedb.org/3/movie/${m.id}/images?api_key=${TMDB}&include_image_language=null`)).json(),B=(im.backdrops||[]).slice(0,12);if(B.length)bp=B[Math.floor(Math.random()*B.length)].file_path}catch(e){}
+  if(room.st?.sub!=="load"||RID(room.st)!==RID(st))return;const T=secs("peli")*1000,t0=now()+1500;
+  return upd({sub:null,fm:{id:m.id,ti:m.title,ot:m.original_title,y:(m.release_date||"").slice(0,4),img:"https://image.tmdb.org/t/p/w780"+bp},["fu/"+st.r]:m.id,t0,end:t0+T,tot:T})}catch(e){}}
+ return upd({ph:"reveal",end:now()+8000,tot:8000,sub:null,res:"⚠️ No se ha podido cargar la película (¿hay internet?). Pasamos a la siguiente."})}
+function filmOk(v,fm){const c=x=>String(x||"").replace(/\s*[:(\-–].*$/,"");return [fm.ti,fm.ot,c(fm.ti),c(fm.ot)].filter(x=>x&&x.length>1).some(x=>musOk(v,x))}
+function filmV(st,tv,hd){const rid=RID(st);let h=`<div class="box center">${hd}<h2>🎬 ¿Qué película es?</h2>`;
+ if(st.sub==="load"||!st.fm)return h+`<p class="muted">Buscando una película…</p></div>`+(tv?score(true):"");
+ const cv=`<canvas id="fcv" data-img="${esc(st.fm.img)}" data-t0="${st.t0}" data-end="${st.end}" width="780" height="439" style="width:100%;max-width:${tv?"80vw":"100%"};aspect-ratio:16/9;border-radius:12px;background:#000;display:block;margin:0 auto"></canvas><div style="font-size:.65em;opacity:.55;margin-top:2px">Imágenes: TMDB (este juego usa la API de TMDB, sin estar respaldado por TMDB)</div>`;
+ const stg=`<div class="stage">${CLK}</div><p id="fpts" class="muted"></p>`;
+ if(tv){const n=Object.values(ans||{}).filter(v=>v&&v.ok).length;return h+cv+stg+`<p class="muted">${n} ${n===1?"ha acertado":"han acertado"}</p></div>`}
+ const m=filmMine[rid];
+ if(m&&m.ok)return h+cv+stg+`<p style="font-size:1.5em;color:var(--ok)">✓ ¡Acertaste! +${m.p}</p><p class="muted">Esperando a los demás…</p></div>`;
+ return h+cv+stg+`<form data-f="filmSend" class="row"><input id="ans" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Título de la película…"><button class="pri">Enviar</button></form><div id="fb" class="muted"></div></div>`}
+function filmSync(){const c=document.getElementById("fcv");if(!c){clearInterval(filmIv);filmIv=0;return}if(c.dataset.ok)return;c.dataset.ok=1;const src=c.dataset.img,t0=+c.dataset.t0,end=+c.dataset.end,st0={t0,end};
+ const go=img=>{const ctx=c.getContext("2d"),off=document.createElement("canvas"),ox=off.getContext("2d");let last=-1;clearInterval(filmIv);
+  const draw=()=>{if(!c.isConnected){clearInterval(filmIv);return}const s_=fStage(st0,now());const pe=document.getElementById("fpts");if(pe)pe.textContent=s_<=1?"Ahora vale +3":s_<=3?"Ahora vale +2":"Ahora vale +1";if(s_===last)return;last=s_;const W=c.width,H=c.height,bw=FBL[s_];
+   if(!bw){ctx.imageSmoothingEnabled=true;ctx.drawImage(img,0,0,W,H);return}const bh=Math.max(3,Math.round(bw*H/W));off.width=bw;off.height=bh;ox.imageSmoothingEnabled=true;ox.drawImage(img,0,0,bw,bh);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,bw,bh,0,0,W,H)};
+  draw();filmIv=setInterval(draw,250)};
+ if(filmImg&&filmImg.src===src&&filmImg.complete)go(filmImg);else{const img=new Image();img.onload=()=>{filmImg=img;if(c.isConnected)go(img)};img.src=src}}
+async function filmScore(st){const P=room.players||{},T=team(),pts={},E=Object.entries(ans||{}).filter(([u,v])=>v&&v.ok&&P[u]).sort((a,b)=>(a[1].s-b[1].s)||((a[1].t||0)-(b[1].t||0)));
+ E.forEach(([u,v])=>pts[u]=v.s<=1?3:v.s<=3?2:1);
+ const up={},tp={};for(const u in pts){up["sc/"+u]=SV.increment(pts[u]);if(T&&P[u].t>=0)tp[P[u].t]=(tp[P[u].t]||0)+pts[u]}for(const t in tp)up["sct/"+t]=SV.increment(tp[t]);if(Object.keys(up).length)await db.ref(`rooms/${code}`).update(up);
+ const fm=st.fm||{},res=`<img src="${esc(fm.img||"")}" alt="" style="width:100%;max-width:520px;border-radius:12px;display:block;margin:0 auto 8px">🎬 <b>${esc(fm.ti||"")}</b>${fm.ot&&fm.ot!==fm.ti?` <span class="muted">(${esc(fm.ot)})</span>`:""} · ${esc(fm.y||"")}`+(E.length?rowsH(E.map(([u,v])=>({l:esc(P[u].n),c:"+"+pts[u],s:v.s<=1?"muy pixelada":v.s<=3?"a medias":"casi clara",w:pts[u]===3}))):"<br>Nadie la ha adivinado");
+ return upd({ph:"reveal",end:now()+12000,tot:12000,pz:false,win:null,sub:null,res})}
 const SIMC=["#22c55e","#ef4444","#eab308","#3b82f6"],SIMF=[392,330,262,196],simD=L=>Math.max(330,650-(L-4)*30);
 let simS={rid:"",L:0,k:0,res:null},simRaf=0,simLast=-1;
 function simTone(k,d){if(!sndOn())return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=SIMF[k];g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d/1000*.85);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d/1000)}catch(e){}}
