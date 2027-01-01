@@ -50,13 +50,14 @@ body.tv .mban{font-size:1.3em}
 .ctrl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 6px}
 .ctrl button{padding:6px 10px;font-size:.85em}
 #qr{background:#fff;padding:10px;border-radius:12px;align-self:center}#qr img,#qr canvas{display:block}
-#vbar{position:sticky;top:0;z-index:70;display:none;padding:6px 8px;background:rgba(10,6,20,.82);backdrop-filter:blur(6px);color:#fff}
+#vbar{position:sticky;top:0;z-index:70;display:none;height:58px;box-sizing:border-box;overflow:hidden;padding:6px 8px;background:rgba(10,6,20,.82);backdrop-filter:blur(6px);color:#fff}
 #vbar .vr{display:flex;align-items:center;gap:6px;max-width:900px;margin:0 auto}
 #vbar .vl{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:4px 2px}
 #vbar .vp{display:flex;flex-direction:column;align-items:center;min-width:42px;font-size:10px;opacity:.9}
 #vbar .va{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:18px;position:relative;transition:box-shadow .12s}
 #vbar .va.s{box-shadow:0 0 0 3px #22c55e}#vbar .va i{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:10px;background:#1f1233;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center}
 #vbar button{padding:7px 10px;font-size:.85em;border-radius:10px;min-height:0;box-shadow:none}
+body.tvm #vbar{position:fixed;left:0;right:0;opacity:.92}
 #vbar .vh{background:#22c55e;color:#04342c;border-radius:8px;padding:2px 8px;font-size:.8em;font-weight:600;text-align:center;margin:5px auto 0;max-width:900px}
 .mapillary-viewer,.mapillary-interactive{text-align:left!important}.mapillary-canvas{left:0!important;top:0!important}
 a{color:var(--accent)}
@@ -2880,7 +2881,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2701010304;
+const VER=2701011406;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -3011,7 +3012,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
  else if(K==="tap"){const pl=sh(ps().filter(p=>onl(p.u)).map(p=>p.u),Math.random),S=sh([...FSH.keys()],Math.random),C=sh([...FCO.keys()],Math.random),fg={};pl.forEach((u,k)=>fg[u]=[S[k%S.length],C[(k+Math.floor(k/S.length))%C.length]]);Object.assign(o,st.nm?{sub:"mem",fg,nm:st.nm,off:tapOffFor(fg,st.nm),end:t+9000,tot:9000}:{sub:"cfg",fg,off:null,end:null,tot:null})}
- else if(K==="mini"){const mt=GAMES[g].mt||"n25",t0=t+5000,T=MINI[mt].secs*1000;Object.assign(o,{mt,ms:Math.floor(Math.random()*1e9),t0,end:t0+T,tot:T,fin:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u)})}
+ else if(K==="mini"){const mt=GAMES[g].mt||"n25",t0=t,T=MINI[mt].secs*1000;Object.assign(o,{mt,ms:Math.floor(Math.random()*1e9),t0,end:t0+T,tot:T,fin:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u)})}
  else if(K==="sim"){const L=4,t0=t+2500;Object.assign(o,{sub:"show",sq:Array.from({length:60},()=>Math.floor(Math.random()*4)).join(""),L,t0,out:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u),end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-t})}
  else if(K==="geo")Object.assign(o,{end:null,tot:null,sub:"load",g15:null,ges:null,gid:null,gth:null,gl:null,gs:null,mk:0});
  else if(K==="mus"||K==="cont")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,ars:null,mk:0,al:null,okm:null,cut:null,rp:null});
@@ -3853,8 +3854,8 @@ function vDraw(){const b=document.getElementById("vbar");if(!b||!code)return;con
  const me_=me&&me.uid,sp=us.filter(u=>vcData[u].s&&!vcData[u].m).map(u=>u===me_?"tú":esc(P[u].n));
  const av=us.map(u=>`<div class="vp"><div class="va${vcData[u].s&&!vcData[u].m?" s":""}">${esc(P[u].e||"🙂")}<i>${vcData[u].m?"🔇":"🎤"}</i></div><span${vcData[u].s&&!vcData[u].m?' style="color:#86efac;font-weight:700"':""}>${u===me_?"Tú":esc(String(P[u].n).slice(0,8))}</span></div>`).join("");
  const bt=tv?"":V.on?`<button data-v="mute" style="background:${V.mute?"#f59e0b":"#22c55e"};color:#111">${V.mute?"🔇 Silenciado":"🎤 Micro"}</button><button data-v="leave" style="background:#ef4444;color:#fff">📴</button>`:`<button data-v="join" class="pri">🎤 Voz${n?" ("+n+")":""}</button>`;
- const h=`<div class="vr"><div class="vl">${n?av:`<span style="font-size:.85em;opacity:.75;align-self:center">Chat de voz</span>`}</div>${bt}</div>${sp.length?`<div class="vh">🔊 Hablando: ${sp.join(", ")}</div>`:""}${n>10?`<div class="vh" style="background:#f59e0b">⚠️ Muchos en la voz: puede cortarse</div>`:""}`;
- b.style.display="block";if(h!==vLastH){vLastH=h;b.innerHTML=h}}
+ const h=`<div class="vr"><div class="vl">${n?av:`<span style="font-size:.85em;opacity:.75;align-self:center">Chat de voz</span>`}</div>${n>10?`<span title="Muchos en la voz: puede cortarse" style="font-size:1.2em">⚠️</span>`:""}${bt}</div>`;
+ if(tv)document.body.classList.add("tvm");b.style.display="block";if(h!==vLastH){vLastH=h;b.innerHTML=h}}
 const SIMC=["#22c55e","#ef4444","#eab308","#3b82f6"],SIMF=[392,330,262,196],simD=L=>Math.max(330,650-(L-4)*30);
 let simS={rid:"",L:0,k:0,res:null},simRaf=0,simLast=-1;
 function simTone(k,d){if(!sndOn())return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=SIMF[k];g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d/1000*.85);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d/1000)}catch(e){}}
