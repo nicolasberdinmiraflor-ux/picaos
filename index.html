@@ -2880,7 +2880,7 @@ function arb(){const on=room.on||{};if(room.tv&&on[room.tv])return room.tv;if(on
 function ctrlU(){if(onl(room.host))return room.host;return ps().find(p=>onl(p.u))?.u}
 const amCtrl=()=>me&&ctrlU()===me.uid;
 function members(t){const all=ps().filter(p=>p.t===t),o=all.filter(p=>onl(p.u));return o.length?o:all}
-const VER=2701010218;
+const VER=2701010304;
 function defCfg(){const s={},w={},g={};for(const k in GAMES){s[k]=GAMES[k].secs;w[k]="all";g[k]=true}return{rondas:RDEF,mode:"ind",teams:2,form:"elegir",order:"rand",games:g,secs:s,who:w,lang:"es",dif:"m",fam:0,vueltas:1,cadMode:"sil"}}
 function qr(t,s){const el=$("#qr");if(!el||typeof QRCode==="undefined")return;el.innerHTML="";new QRCode(el,{text:t,width:s,height:s})}
 function msg(h){app.innerHTML=`<h1>PICAOS ⚡</h1><div class="box">${h}</div>`}
@@ -3011,7 +3011,7 @@ function startRound(r){const st=room.st,g=st.g,t=now(),o={ph:"round",r,pz:false,
  else if(K==="turn"){const tk=(st.tk??-1)+1;Object.assign(o,singer(tk),{tk,sub:"think",end:t+THINK,tot:THINK,tr:null,rb:null})}
  else if(K==="hang")Object.assign(o,{end:null,tot:null,sub:null});
  else if(K==="tap"){const pl=sh(ps().filter(p=>onl(p.u)).map(p=>p.u),Math.random),S=sh([...FSH.keys()],Math.random),C=sh([...FCO.keys()],Math.random),fg={};pl.forEach((u,k)=>fg[u]=[S[k%S.length],C[(k+Math.floor(k/S.length))%C.length]]);Object.assign(o,st.nm?{sub:"mem",fg,nm:st.nm,off:tapOffFor(fg,st.nm),end:t+9000,tot:9000}:{sub:"cfg",fg,off:null,end:null,tot:null})}
- else if(K==="mini"){const mt=GAMES[g].mt||"n25",t0=t+5000,T=MINI[mt].secs*1000;Object.assign(o,{mt,ms:Math.floor(Math.random()*1e9),t0,end:t0+T,tot:T+5000,fin:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u)})}
+ else if(K==="mini"){const mt=GAMES[g].mt||"n25",t0=t+5000,T=MINI[mt].secs*1000;Object.assign(o,{mt,ms:Math.floor(Math.random()*1e9),t0,end:t0+T,tot:T,fin:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u)})}
  else if(K==="sim"){const L=4,t0=t+2500;Object.assign(o,{sub:"show",sq:Array.from({length:60},()=>Math.floor(Math.random()*4)).join(""),L,t0,out:{},pl:ps().filter(p=>onl(p.u)).map(p=>p.u),end:t0+L*simD(L)+500,tot:t0+L*simD(L)+500-t})}
  else if(K==="geo")Object.assign(o,{end:null,tot:null,sub:"load",g15:null,ges:null,gid:null,gth:null,gl:null,gs:null,mk:0});
  else if(K==="mus"||K==="cont")Object.assign(o,{end:null,tot:null,sub:"load",mp:null,cov:null,ars:null,mk:0,al:null,okm:null,cut:null,rp:null});
@@ -3377,7 +3377,7 @@ function fx(){const st=room.st;if(!st)return;
   if(!okR){app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake")}}
  if(st.ph==="reveal"&&st.sub!=="miss")(st.win||/✓|🎉|Acertada|adivinado|Aciertan/.test(st.res||"")?SFX.ok:SFX.up)();else if(st.ph==="end")SFX.end();
  if(st.ph==="round"&&st.g==="trivial"&&sndOn()&&(role==="tv"||(!room.tv&&isHost()))&&"speechSynthesis"in window){const it=item(st.g,st.p,st.r);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(it.q+" "+it.opts.join(", "));u.lang="es-ES";speechSynthesis.speak(u)}catch(x){}}}
-function clocks(){const st=room.st;if(!st)return;tvFit();const rem=st.pz?st.rem:(st.end?st.end-now():null);
+function clocks(){const st=room.st;if(!st)return;tvFit();const rem=st.pz?st.rem:(st.end?Math.min(st.end-now(),st.t0&&st.ph==="round"?st.end-st.t0:1e12):null);
  if(st.ph==="intro"&&rem!=null&&!st.pz){const s=Math.ceil(rem/1000);if(s<=3&&tuneG)stopTune();const o=document.getElementById("ovl"),cur=o&&o.textContent;if(s>=1&&s<=3){if(cur!==String(s)){ovl(String(s));SFX.tick()}}else if(cur&&cur!=="¡YA!")ovl("")}else if(st.ph!=="round"){const o=document.getElementById("ovl");if(o&&o.textContent&&o.textContent!=="¡YA!")ovl("")}
  if(rem!=null&&!st.pz&&st.ph==="round"){const s=Math.ceil(rem/1000),bk=st.gi+"_"+st.r+"_"+s;if(s>=1&&s<=5&&bk!==lastBeep){lastBeep=bk;SFX.tick()}}
  document.querySelectorAll(".clk").forEach(el=>{if(rem==null){el.hidden=true;return}el.hidden=false;const s=Math.max(0,Math.ceil(rem/1000));el.querySelector("b").textContent=st.pz?"⏸":s;el.style.setProperty("--p",Math.max(0,Math.min(1,rem/(st.tot||1))));el.classList.toggle("low",s<=5&&!st.pz)})}
